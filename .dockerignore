@@ -1,0 +1,15 @@
+**
+!go.mod
+!*.go
+!templates/*.html
+!static/site.css
+!static/site.js
+!static/img/portrait-relief.webp
+!favicon.ico
+!static/img/volant-v.svg
+!static/img/volant-v-16.png
+!static/img/volant-v-32.png
+!static/img/volant-v-180.png
+!static/fonts/manrope.woff2
+!static/fonts/caveat.woff2
+!static/fonts/*-OFL.txt

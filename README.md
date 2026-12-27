@@ -1,0 +1,60 @@
+# volant.dev
+
+Bilingual portfolio served by one Go process. The server embeds the templates, fonts, portrait and a small set of public files. It needs no database, JavaScript build or third-party packages.
+
+## Local development
+
+Use Go 1.24 or newer. From the project root run
+
+```sh
+go test -count=1 ./...
+go vet ./...
+go run .
+```
+
+Open [the local site](http://127.0.0.1:8080/). The default listener is loopback only. Override it with `LISTEN_ADDR`. Restart after editing embedded files. To check concurrent contact requests, run `go test -race ./...` on a Go toolchain with cgo and a C compiler.
+
+## Public surface
+
+| Neutral path | English | Français |
+| --- | --- | --- |
+| / | /en | /fr |
+| /skills | /en/skills | /fr/competences |
+| /resume | /en/resume | /fr/parcours |
+| /contact | /en/contact | /fr/contact |
+
+Neutral requests return temporary, uncached redirects based on the browser’s weighted `Accept-Language` header. English is the fallback. The EN/FR links go straight to equivalent pages and all navigation stays in that language, without cookies. Legacy .html links redirect to neutral paths. The old confirmation URL leads to Contact. The sitemap contains only the eight localized pages.
+
+The asset list in `server.go` is explicit. Never serve the checkout as a static directory. The old portfolio, project images and CV download are withheld. Review their contents and obtain the owner's approval before making any public. Manrope and Caveat are served locally with their SIL Open Font Licenses in `static/fonts`.
+
+## Contact delivery
+
+Use the host's runtime secret storage. Never put credentials in the repository, Docker build arguments or browser. Leave **all** SMTP variables unset for a local preview. The form then validates requests and returns HTTP 503 with the submitted fields intact. Automated tests use an in-memory fake sender.
+
+| Environment variable | Purpose |
+| --- | --- |
+| SMTP_HOST | Mail server hostname |
+| SMTP_PORT | 587 for required STARTTLS or 465 for implicit TLS |
+| SMTP_FROM | Fixed, verified sender address |
+| SMTP_TO | Fixed recipient address |
+| SMTP_USERNAME, SMTP_PASSWORD | Optional pair for SMTP PLAIN over TLS |
+| TRUSTED_PROXY_CIDR | Optional network of a trusted direct reverse proxy |
+
+The visitor address is used as Reply-To. The site does not store messages or log their contents. Email is delivered through the configured provider, whose mailbox and retention rules apply. Requests are limited to 64 KiB. Up to five delivery attempts per client and duplicate suppression use a ten-minute window. Only eight sends can run concurrently. Quotas and message fingerprints are held in bounded process memory, pruned on subsequent attempts and reset on restart. A single replica is intended. Multiple replicas would enforce these limits independently.
+
+By default, the socket peer determines the quota. Behind a proxy, this may put every visitor in the same bucket. Set `TRUSTED_PROXY_CIDR` only after verifying that the last hop is trusted and overwrites or appends the verified client address as the rightmost X-Forwarded-For value. Preserve the original Host and terminate HTTPS at the proxy.
+
+## Docker and CapRover
+
+Build and exercise an isolated local preview with no SMTP credentials.
+
+```sh
+docker build -t volant-dev:local-redesign .
+docker run --rm --name volant-dev-local-redesign -p 127.0.0.1:8080:8080 --read-only --cap-drop=ALL --security-opt=no-new-privileges volant-dev:local-redesign
+```
+
+The build runs the tests and vet before compiling a static binary. The runtime contains the binary and CA roots, runs as UID 65532 and listens on container port 8080. Check `GET /healthz` for liveness and verify the language redirects, both contact pages and the withheld URLs. Health does not imply SMTP readiness.
+
+Releases to https://volant.dev are manual. A push to GitHub does not deploy the site. Package the approved commit with `git -c core.autocrlf=false archive --format=tar -o ../volant.tar <commit>`. Check the archive contents, then upload it through the CapRover Deployment tab. The root `captain-definition` selects the Dockerfile.
+
+Use one instance with Container HTTP Port set to `8080`. Keep SMTP settings in the app's runtime environment. Record the previous image and port before each release. After deployment, check that `/healthz` returns the text `ok` and that the English and French pages work over HTTPS. If a rollback is needed, restore both the previous image and its port.

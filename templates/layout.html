@@ -1,0 +1,82 @@
+{{define "layout"}}<!doctype html>
+<html lang="{{.Lang}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}}</title>
+  <meta name="description" content="{{.Description}}">
+  <meta name="theme-color" content="#faf9f5">
+  {{if .Path}}<link rel="canonical" href="https://volant.dev{{.Path}}">
+  <link rel="alternate" hreflang="en" href="https://volant.dev{{.English}}">
+  <link rel="alternate" hreflang="fr" href="https://volant.dev{{.French}}">
+  <link rel="alternate" hreflang="x-default" href="https://volant.dev{{.Neutral}}">
+  <meta property="og:locale" content="{{.T "en_US" "fr_FR"}}">
+  <meta property="og:url" content="https://volant.dev{{.Path}}">{{end}}
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{.Title}}">
+  <meta property="og:description" content="{{.Description}}">
+  <meta property="og:image" content="https://volant.dev/static/img/portrait-relief.webp">
+  <meta property="og:image:alt" content="{{.T "Illustrated portrait of Quentin Volant" "Portrait illustré de Quentin Volant"}}">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/png" sizes="16x16" href="/static/img/volant-v-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/img/volant-v-32.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/static/img/volant-v.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/img/volant-v-180.png">
+  <link rel="preload" href="/static/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/site.css?v=relief">
+  <script defer src="/static/site.js"></script>
+  {{if eq .Neutral "/"}}<script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"Person","name":"Quentin Volant","url":"https://volant.dev/","image":"https://volant.dev/static/img/portrait-relief.webp","jobTitle":"{{.T "Senior Software Engineer" "Ingénieur logiciel senior"}}","knowsAbout":["{{.T "Backend engineering" "Développement backend"}}","DevOps","{{.T "Web application development" "Développement d’applications web"}}","{{.T "API integration" "Intégration d’API"}}","{{.T "Automation" "Automatisation"}}"],"sameAs":["https://github.com/qvolant","https://www.linkedin.com/in/quentin-volant/","https://gitlab.com/qvolant","https://x.com/QVolant"]}
+  </script>{{end}}
+</head>
+<body>
+<a class="skip" href="#main">{{.T "Skip to content" "Aller au contenu"}}</a>
+<header class="wrap mast" id="top">
+  <a class="brand" href="{{.Home}}" aria-label="{{.T "Volant.dev home" "Accueil de Volant.dev"}}">{{template "brand"}}volant<span>.dev</span></a>
+  <nav aria-label="{{.T "Main" "Navigation principale"}}">
+    <a href="{{.Home}}" {{if eq .Neutral "/"}}aria-current="page"{{end}}>{{.T "About" "À propos"}}</a>
+    <a href="{{.Skills}}" {{if eq .Neutral "/skills"}}aria-current="page"{{end}}>{{.T "Skills" "Compétences"}}</a>
+    <a href="{{.Resume}}" {{if eq .Neutral "/resume"}}aria-current="page"{{end}}>{{.T "Résumé" "Parcours"}}</a>
+    <a href="{{.Contact}}" {{if eq .Neutral "/contact"}}aria-current="page"{{end}}>Contact</a>
+  </nav>
+  <div class="tools">
+    <div class="languages" role="group" aria-label="{{.T "Language" "Langue"}}">
+      <a lang="en" hreflang="en" href="{{or .English "/en"}}{{if .Sent}}?sent=1{{end}}" aria-label="English" {{if not .FR}}aria-current="true"{{end}}>EN</a>
+      <a lang="fr" hreflang="fr" href="{{or .French "/fr"}}{{if .Sent}}?sent=1{{end}}" aria-label="Français" {{if .FR}}aria-current="true"{{end}}>FR</a>
+    </div>
+    <a href="https://github.com/qvolant" class="github" aria-label="{{.T "Quentin Volant on GitHub" "Quentin Volant sur GitHub"}}">{{template "github"}}<span>GitHub</span>{{template "diagonal"}}</a>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+  {{if eq .Neutral "/"}}{{template "home" .}}
+  {{else if eq .Neutral "/skills"}}{{template "skills" .}}
+  {{else if eq .Neutral "/resume"}}{{template "resume" .}}
+  {{else if eq .Neutral "/contact"}}{{template "contact" .}}
+  {{else}}<section class="wrap intro">
+    <p class="eyebrow">404</p><h1>{{.T "Page not found" "Page introuvable"}}<span>.</span></h1>
+    <p>{{.T "I couldn’t find the page you were looking for. You can head back to my homepage or use the links above." "Je n’ai pas trouvé la page que vous cherchiez. Vous pouvez revenir à l’accueil ou utiliser les liens en haut de page."}}</p>
+    <a class="button" href="{{.Home}}">{{.T "Back to my homepage" "Retour à l’accueil"}} {{template "arrow"}}</a>
+  </section>{{end}}
+</main>
+<footer class="wrap foot">
+  <span>© Quentin Volant</span>
+  <a href="https://github.com/qvolant">GitHub {{template "diagonal"}}</a>
+  <a href="#top">{{.T "Back to top" "Haut de page"}} {{template "arrow"}}</a>
+</footer>
+</body>
+</html>{{end}}
+
+{{define "cta"}}<section class="wrap call">
+  <h2>{{.T "What are you working on" "On en parle "}}<span>?</span></h2>
+  <a class="button" href="{{.Contact}}">{{.T "Tell me about it" "M’écrire"}} {{template "diagonal"}}</a>
+</section>{{end}}
+
+{{define "brand"}}<svg class="symbol" width="40" height="38" viewBox="0 0 42 38" aria-hidden="true">
+  <path fill="currentColor" d="M0 4h9l9 18L28 4h10L20 35h-5z"/>
+  <path fill="var(--orange)" d="M14 4h10l-5 10zM31 22l10-17v13L31 35H21z"/>
+</svg>{{end}}
+{{define "arrow"}}<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>{{end}}
+{{define "diagonal"}}<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg>{{end}}
+{{define "github"}}<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 256 256" fill="currentColor">
+  <path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"></path>
+</svg>{{end}}

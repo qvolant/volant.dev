@@ -1,0 +1,32 @@
+{{define "skills"}}
+<section class="wrap intro">
+  <p class="eyebrow">{{.T "Backend engineering & delivery" "Du backend à la mise en production"}}</p>
+  <h1>{{.T "How I work" "Ma façon de travailler"}}<span>.</span></h1>
+  <p class="lead">{{.T "I like to start with a task you do every day. Where do you lose time? What do you have to enter twice? Sometimes a small change to an existing tool is all you need." "J’aime bien partir d’un exemple concret. Où perdez-vous du temps ? Quelles informations devez-vous saisir deux fois ? Parfois, il suffit d’adapter un outil que vous utilisez déjà."}}</p>
+</section>
+<div class="wrap services">
+  <section>
+    <div>{{template "layers"}}<h2>{{.T "Application architecture" "Conception d’applications"}}</h2></div>
+    <div><p>{{.T "My specialty is backend engineering. I work with you to decide what information your application needs, how to store it and what people should be able to do with it. I build the screens people use to do that work, too." "Ma spécialité, c’est le développement backend. On définit ensemble les informations dont votre application a besoin, la manière de les stocker et ce que chacun doit pouvoir en faire. Je développe la partie serveur et les écrans qui vont avec."}}</p>
+    <p>{{.T "For an online store, that means building the checkout and stock management tools. For a training team, I helped build a visual editor so they could prepare emails without writing code." "Pour une boutique en ligne, je peux prendre en charge le parcours de commande, le paiement et la gestion des stocks. Pour une équipe de formation, j’ai contribué à un éditeur qui permet de préparer des e-mails sans écrire de code."}}</p></div>
+  </section>
+  <section>
+    <div>{{template "link"}}<h2>{{.T "APIs & integrations" "API et intégrations"}}</h2></div>
+    <div><p>{{.T "I build APIs so your tools can share information. For instance, I worked on a form that let companies connect their bank accounts and share revenue data when they applied for financing." "Je crée des API pour que vos outils puissent échanger des données. Par exemple, j’ai travaillé sur un formulaire de demande de financement qui permettait aux entreprises de connecter leurs comptes bancaires et de transmettre leur chiffre d’affaires."}}</p></div>
+  </section>
+  <section>
+    <div>{{template "wheel"}}<h2>{{.T "Automation" "Automatisation"}}</h2></div>
+    <div><p>{{.T "I write scripts that import data, clean it up and keep it in sync across your tools. I also automate reports, collect data from public websites and build bots that welcome new members and help moderate online communities." "J’écris des scripts pour importer, nettoyer et synchroniser vos données. J’automatise aussi la création de rapports et la collecte de données publiques sur le Web. Pour les communautés en ligne, je développe des bots qui accueillent les nouveaux membres et facilitent la modération."}}</p></div>
+  </section>
+  <section>
+    <div><svg class="motif" aria-hidden="true" viewBox="0 0 64 64"><path d="M4 10l20 22L4 54M22 10l20 22-20 22M40 10l20 22-20 22"/></svg><h2>{{.T "AI-assisted development" "Développement assisté par l’IA"}}</h2></div>
+    <div><p>{{.T "When I’m working on a new feature, I use AI to explore different approaches and build a quick prototype. That helps me spot problems early, while it’s still easy to change course. I review the code myself and test the tricky cases so the feature works reliably and stays easy to maintain." "Quand je développe une nouvelle fonctionnalité, je m’aide de l’IA pour comparer plusieurs pistes et passer rapidement de l’idée au prototype. Je vois ainsi ce qui coince tant qu’il est encore facile de changer d’approche. Je relis moi-même le code et je teste les cas délicats pour que l’application reste fiable et facile à faire évoluer."}}</p></div>
+  </section>
+  <section>
+    <div><svg class="motif" aria-hidden="true" viewBox="0 0 64 64"><path d="M4 16h56v32H4zM11 10h42v44H11zM18 4h28v56H18z"/></svg><h2>{{.T "Deployment & operations" "Déploiement et exploitation"}}</h2></div>
+    <div><p>{{.T "I particularly enjoy the DevOps side of the job. I work with the team to automate releases, monitor the application in production and set up backups." "Le DevOps est un aspect de mon métier que j’aime particulièrement. Avec l’équipe, j’automatise les déploiements, je surveille le fonctionnement de l’application en production et je mets en place les sauvegardes."}}</p>
+    <p>{{.T "When an older application gets hard to maintain, I review the code with you. We decide what to keep, what to change and how to roll out those changes in stages." "Quand une application devient difficile à maintenir, je peux aussi examiner le code avec vous. On décide de ce qu’on garde, de ce qu’on modifie et de la façon de mettre ces changements en production par étapes."}}</p></div>
+  </section>
+</div>
+{{template "cta" .}}
+{{end}}
