@@ -142,6 +142,8 @@ func TestWorkNavigation(t *testing.T) {
 		{"VTT Tools", "https://vtt.tools/"},
 		{"PiQnic", "https://piqnic.net/"},
 		{"QueerView", "https://queerview.net/"},
+		{"Silvr", "https://www.silvr.co/"},
+		{"Hucency", "https://hucency.com/"},
 	}
 	for _, tt := range []struct{ home, work, alternate, label string }{
 		{"/en", "/en/work", "/fr/projets", "My Work"},
