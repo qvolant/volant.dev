@@ -136,20 +136,29 @@ func TestWorkNavigation(t *testing.T) {
 		return w.Body.String()
 	}
 	nav := regexp.MustCompile(`(?s)<nav\b[^>]*>.*?</nav>`)
+	section := regexp.MustCompile(`(?s)<section\b[^>]*>.*?</section>`)
+	subheading := regexp.MustCompile(`<h2\b[^>]*>\s*([^<]+)`)
 	article := regexp.MustCompile(`(?s)<article\b[^>]*>.*?</article>`)
 	anchor := regexp.MustCompile(`<a\b[^>]*href="https?://[^>]*>`)
 	projects := []struct{ name, url string }{
 		{"VTT Tools", "https://vtt.tools/"},
 		{"PiQnic", "https://piqnic.net/"},
-		{"QueerView", "https://queerview.net/"},
-		{"Silvr", "https://www.silvr.co/"},
-		{"Hucency", "https://hucency.com/"},
 		{"LockPeek", "https://lockpeek.volant.dev/"},
 		{"Pause", "https://pause.volant.dev/"},
+		{"Silvr", "https://www.silvr.co/"},
+		{"Hucency", "https://hucency.com/"},
+		{"QueerView", "https://queerview.net/"},
 	}
-	for _, tt := range []struct{ home, work, alternate, label string }{
-		{"/en", "/en/work", "/fr/projets", "My Work"},
-		{"/fr", "/fr/projets", "/en/work", "Mes projets"},
+	type group struct {
+		heading string
+		count   int
+	}
+	for _, tt := range []struct {
+		home, work, alternate, label string
+		groups                       []group
+	}{
+		{"/en", "/en/work", "/fr/projets", "My Work", []group{{"Personal projects", 4}, {"In-house projects", 2}, {"Freelance projects", 1}}},
+		{"/fr", "/fr/projets", "/en/work", "Mes projets", []group{{"Projets personnels", 4}, {"Projets en entreprise", 2}, {"Missions freelance", 1}}},
 	} {
 		link := regexp.MustCompile(`<a\b[^>]*href="` + tt.work + `"[^>]*>\s*` + tt.label + `\s*</a>`)
 		if !link.MatchString(nav.FindString(get(tt.home))) {
@@ -170,6 +179,20 @@ func TestWorkNavigation(t *testing.T) {
 		heading := regexp.MustCompile(`<h1\b[^>]*>\s*` + tt.label + `\b`)
 		if !heading.MatchString(body) {
 			t.Errorf("%s: expected a %q heading", tt.work, tt.label)
+		}
+		var groups []group
+		for _, block := range section.FindAllString(body, -1) {
+			if cards := article.FindAllString(block, -1); len(cards) > 0 {
+				beforeCards, _, _ := strings.Cut(block, "<article")
+				title := ""
+				if match := subheading.FindStringSubmatch(beforeCards); match != nil {
+					title = strings.TrimSpace(match[1])
+				}
+				groups = append(groups, group{title, len(cards)})
+			}
+		}
+		if !slices.Equal(groups, tt.groups) {
+			t.Errorf("%s: got project sections %v, want %v", tt.work, groups, tt.groups)
 		}
 		cards := article.FindAllString(body, -1)
 		if len(cards) != len(projects) {

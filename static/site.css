@@ -160,6 +160,8 @@ nav a:hover::after,nav [aria-current]::after { transform: scaleX(1) }
 /* Selected projects */
 .projects-intro h1 { word-spacing: .08em }
 .projects-intro .lead { text-wrap: balance }
+.project-group h2 { margin-bottom: clamp(1.5rem,2.5vw,2.25rem) }
+.project-group + .project-group { margin-top: clamp(1.25rem,2vw,2rem) }
 .projects { display: flex; border-top: 1px solid var(--line); padding-block: clamp(2.5rem,4vw,3.75rem) }
 .projects article {
   display: flex;
@@ -171,7 +173,7 @@ nav a:hover::after,nav [aria-current]::after { transform: scaleX(1) }
 .projects article:not(:last-child) { padding-right: 3% }
 .project-kind { display: flex; align-items: center; gap: .9rem; margin-bottom: 1.4rem; color: var(--muted); font: bold .85rem/1.5 var(--mono) }
 .project-kind .motif { width: 3.25rem; margin: 0; color: var(--orange); stroke-linejoin: round; stroke-linecap: round }
-.projects h2 { font-size: clamp(1.8rem,2.7vw,2.4rem) }
+.projects h3 { font-size: clamp(1.8rem,2.7vw,2.4rem); letter-spacing: -.065em }
 .projects p { margin: 1rem 0 1.25rem; max-width: 42rem }
 .projects a {
   display: inline-flex;
