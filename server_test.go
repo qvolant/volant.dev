@@ -144,6 +144,8 @@ func TestWorkNavigation(t *testing.T) {
 		{"QueerView", "https://queerview.net/"},
 		{"Silvr", "https://www.silvr.co/"},
 		{"Hucency", "https://hucency.com/"},
+		{"LockPeek", "https://lockpeek.volant.dev/"},
+		{"Pause", "https://pause.volant.dev/"},
 	}
 	for _, tt := range []struct{ home, work, alternate, label string }{
 		{"/en", "/en/work", "/fr/projets", "My Work"},
