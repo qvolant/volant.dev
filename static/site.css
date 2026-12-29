@@ -151,8 +151,6 @@ nav a:hover::after,nav [aria-current]::after { transform: scaleX(1) }
 .intro .button { margin-top: 2rem }
 .services section,.history { padding-block: clamp(2.75rem,5vw,4.2rem) }
 .services h2,.history h2,.thanks h2 { font-size: clamp(1.95rem,3.25vw,2.7rem) }
-.tags { display: flex; padding: 0; list-style: none; flex-wrap: wrap; gap: .55rem; margin-top: 1.6rem }
-.tags li { border: 1px solid #cacac2; border-radius: 2rem; padding: .25rem .8rem; font-size: .85rem; font-weight: 700 }
 .history ol { list-style: none; padding: 0 }
 .history li + li { margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--line) }
 .history span { display: block; margin-bottom: .7rem; font: bold .9rem/1.6 var(--mono); color: #a93516 }
@@ -162,33 +160,31 @@ nav a:hover::after,nav [aria-current]::after { transform: scaleX(1) }
 /* Selected projects */
 .projects-intro h1 { word-spacing: .08em }
 .projects-intro .lead { text-wrap: balance }
-.projects { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)) }
+.projects { display: flex; border-top: 1px solid var(--line); padding-block: clamp(2.5rem,4vw,3.75rem) }
 .projects article {
   display: flex;
   flex-direction: column;
-  border-top: 1px solid var(--line);
-  padding-block: clamp(2.5rem,4vw,3.75rem);
+  flex: 1;
+  min-width: 0;
 }
-.projects article:nth-child(odd) { padding-right: 9% }
-.projects article:nth-child(even) { padding-left: 9%; border-left: 1px solid var(--line) }
-.project-status {
-  display: flex;
+.projects article + article { padding-left: 3%; border-left: 1px solid var(--line) }
+.projects article:not(:last-child) { padding-right: 3% }
+.project-kind { display: flex; align-items: center; gap: .9rem; margin-bottom: 1.4rem; color: var(--muted); font: bold .85rem/1.5 var(--mono) }
+.project-kind .motif { width: 3.25rem; margin: 0; color: var(--orange); stroke-linejoin: round; stroke-linecap: round }
+.projects h2 { font-size: clamp(1.8rem,2.7vw,2.4rem) }
+.projects p { margin: 1rem 0 1.25rem; max-width: 42rem }
+.projects a {
+  display: inline-flex;
   align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.4rem;
-  color: var(--muted);
-  font: bold .82rem/1.4 var(--mono);
-  text-transform: uppercase;
-  letter-spacing: .08em;
+  align-self: flex-start;
+  gap: .35rem;
+  margin-top: auto;
+  min-height: 2.75rem;
+  font-size: 1rem;
+  font-weight: 750;
 }
-.project-status .motif { width: 3.25rem; margin: 0; color: var(--orange); stroke-linejoin: round; stroke-linecap: round }
-.projects h2 { font-size: clamp(1.8rem,3vw,2.5rem) }
-.projects p { margin: 1rem 0 1.5rem }
-.projects .tags { margin-top: auto }
-.project-links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: 1.3rem }
-.project-links a { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.75rem; font-size: 1rem; font-weight: 750 }
-.project-links a:hover { color: #ac3212 }
-.project-links svg { width: 1rem; height: 1rem }
+.projects a:hover { color: #ac3212 }
+.projects a svg { width: 1rem; height: 1rem }
 
 /* Contact */
 .contact h1 { font-size: clamp(3rem,6.1vw,5.2rem) }
@@ -224,6 +220,9 @@ textarea { resize: vertical; min-height: 9rem }
   .columns { gap: 1.4rem }
   .columns article { padding-inline: 0 }
   .columns article + article { border: 0 }
+  .projects { display: block; padding-block: 0 }
+  .projects article:nth-child(n) { padding: 2.25rem 0; border-left: 0 }
+  .projects article + article { border-top: 1px solid var(--line) }
   .fields { grid-template-columns: 1fr }
 }
 @media (max-width: 56rem) {
@@ -257,10 +256,8 @@ textarea { resize: vertical; min-height: 9rem }
   .columns p { grid-column: 2; margin-top: .4rem }
   .columns .motif { width: 2.4rem; margin: 0 }
   .services .motif { width: 2.75rem; margin-bottom: 1rem }
-  .projects { grid-template-columns: minmax(0,1fr) }
-  .projects article:nth-child(n) { padding: 2.25rem 0; border-left: 0 }
-  .project-status { margin-bottom: 1rem }
-  .project-status .motif { width: 2.75rem }
+  .project-kind { margin-bottom: 1rem }
+  .project-kind .motif { width: 2.75rem }
   .projects p { font-size: 1rem }
   .story p,.services p,.columns p,.history p { font-size: 1rem }
   .signature { display: none }

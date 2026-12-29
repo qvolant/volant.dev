@@ -136,6 +136,13 @@ func TestWorkNavigation(t *testing.T) {
 		return w.Body.String()
 	}
 	nav := regexp.MustCompile(`(?s)<nav\b[^>]*>.*?</nav>`)
+	article := regexp.MustCompile(`(?s)<article\b[^>]*>.*?</article>`)
+	anchor := regexp.MustCompile(`<a\b[^>]*href="https?://[^>]*>`)
+	projects := []struct{ name, url string }{
+		{"VTT Tools", "https://vtt.tools/"},
+		{"PiQnic", "https://piqnic.net/"},
+		{"QueerView", "https://queerview.net/"},
+	}
 	for _, tt := range []struct{ home, work, alternate, label string }{
 		{"/en", "/en/work", "/fr/projets", "My Work"},
 		{"/fr", "/fr/projets", "/en/work", "Mes projets"},
@@ -157,8 +164,24 @@ func TestWorkNavigation(t *testing.T) {
 			t.Errorf("%s: missing localized canonical URL", tt.work)
 		}
 		heading := regexp.MustCompile(`<h1\b[^>]*>\s*` + tt.label + `\b`)
-		if !heading.MatchString(body) || strings.Count(body, "<article") < 2 {
-			t.Errorf("%s: expected a %q heading and multiple projects", tt.work, tt.label)
+		if !heading.MatchString(body) {
+			t.Errorf("%s: expected a %q heading", tt.work, tt.label)
+		}
+		cards := article.FindAllString(body, -1)
+		if len(cards) != len(projects) {
+			t.Errorf("%s: got %d project cards, want %d", tt.work, len(cards), len(projects))
+		}
+		for i, card := range cards[:min(len(cards), len(projects))] {
+			project := projects[i]
+			links := anchor.FindAllString(card, -1)
+			if !strings.Contains(card, project.name) || len(links) == 0 {
+				t.Errorf("%s: card %d should show %s and link to %s", tt.work, i+1, project.name, project.url)
+			}
+			for _, tag := range links {
+				if !strings.Contains(tag, `href="`+project.url+`"`) || !strings.Contains(tag, `target="_blank"`) || !strings.Contains(tag, `rel="noopener noreferrer"`) {
+					t.Errorf("%s: expected a protected new-tab link to %s, got %s", tt.work, project.url, tag)
+				}
+			}
 		}
 	}
 }

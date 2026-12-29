@@ -1,34 +1,12 @@
 {{define "work"}}
 <section class="wrap intro projects-intro">
-  <p class="eyebrow">{{.T "Games & tools" "Jeux et outils"}}</p>
+  <p class="eyebrow">{{.T "Selected projects" "Sélection de projets"}}</p>
   <h1>{{.T "My Work" "Mes projets"}}<span>.</span></h1>
-  <p class="lead">{{.T "Can we start a game without asking everyone to sign up? Did my connection really drop? I like projects that start with a question like that." "On peut lancer une partie sans demander à tout le monde de s’inscrire ? Est-ce que ma connexion s’est vraiment coupée ? J’aime bien les projets qui partent d’une question comme ça."}}</p>
+  <p class="lead">{{.T "Two of these projects are for game night with friends. The third helps people find a workplace where they can be themselves." "Deux de ces projets sont faits pour les soirées jeux entre amis. Le troisième aide à trouver une entreprise où l’on peut être soi-même."}}</p>
 </section>
 <div class="wrap projects">
   <article>
-    <div class="project-status">
-      <svg class="motif" aria-hidden="true" viewBox="0 0 64 64">
-        <path d="M22 10 5 15l12 44 14-4"/>
-        <g transform="rotate(10 40 31)">
-          <rect x="22" y="7" width="36" height="48" rx="4"/>
-          <circle cx="34" cy="20" r="4"/>
-          <path d="m22 42 11-11 7 7 7-10 11 12M22 46h36"/>
-        </g>
-      </svg>
-      {{.T "Live" "En ligne"}}
-    </div>
-    <h2>Volant Games &amp; PiQnic</h2>
-    <p>{{.T "In PiQnic, two to six friends take turns giving clues with picture cards. Volant Games handles sign-in, but you can join a private room as a guest. The game and the portal each have their own automated tests and releases." "Dans PiQnic, de deux à six amis se font deviner des mots à tour de rôle avec des cartes illustrées. Volant Games gère les comptes, mais on peut rejoindre un salon privé sans s’inscrire. Les tests et les déploiements sont automatisés séparément pour le jeu et le portail."}}</p>
-    <ul class="tags">
-      <li>{{.T "Single sign-on" "Authentification unique"}}</li><li>{{.T "Real-time play" "Jeu en temps réel"}}</li><li>GitHub Actions</li>
-    </ul>
-    <div class="project-links">
-      <a href="https://volant.games/">Volant Games {{template "diagonal"}}</a>
-      <a href="https://piqnic.net/">{{.T "Play PiQnic" "Jouer à PiQnic"}} {{template "diagonal"}}</a>
-    </div>
-  </article>
-  <article>
-    <div class="project-status">
+    <div class="project-kind">
       <svg class="motif" aria-hidden="true" viewBox="0 0 64 64">
         <path d="m32 3 26 15v28L32 61 6 46V18zM6 18l26 15 26-15M32 33v28"/>
         <g fill="currentColor" stroke="none">
@@ -37,44 +15,39 @@
           <ellipse cx="40" cy="47" rx="2.5" ry="3.5"/><ellipse cx="45" cy="38.5" rx="2.5" ry="3.5"/><ellipse cx="50" cy="30" rx="2.5" ry="3.5"/>
         </g>
       </svg>
-      {{.T "Live" "En ligne"}}
+      {{.T "Personal project" "Projet personnel"}}
     </div>
     <h2>VTT Tools</h2>
-    <p>{{.T "When you’re running a tabletop role-playing game, you can look up an icon for a spell, cue a sound effect or roll 3D dice right in your browser. You can also turn a character portrait into a token and download it for your virtual tabletop." "Quand on mène une partie de jeu de rôle, on peut chercher l’icône d’un sort, lancer un bruitage ou jeter des dés en 3D depuis son navigateur. On peut aussi transformer le portrait d’un personnage en pion et le télécharger pour l’utiliser sur une table virtuelle."}}</p>
-    <ul class="tags">
-      <li>{{.T "API design" "Conception d’API"}}</li><li>Django</li><li>Vue.js</li>
-    </ul>
-    <div class="project-links">
-      <a href="https://vtt.tools/">{{.T "Explore VTT Tools" "Découvrir VTT Tools"}} {{template "diagonal"}}</a>
-    </div>
+    <p>{{.T "During a tabletop role-playing game, you can roll 3D dice or cue a sound effect right in your browser. The Vue interface uses a Django API to help you find an icon for a spell or an item." "En pleine partie de jeu de rôle, vous pouvez lancer des dés en 3D ou jouer un bruitage depuis votre navigateur. L’interface en Vue interroge une API Django pour retrouver l’icône d’un sort ou d’un objet."}}</p>
+    <a href="https://vtt.tools/" target="_blank" rel="noopener noreferrer">{{.T "Explore VTT Tools" "Découvrir VTT Tools"}} {{template "diagonal"}}</a>
   </article>
   <article>
-    <div class="project-status">
+    <div class="project-kind">
       <svg class="motif" aria-hidden="true" viewBox="0 0 64 64">
-        <rect x="4" y="8" width="56" height="40" rx="5"/>
-        <path d="M4 31h12l7-14 9 23 7-15 4 6h17M32 48v9m-12 0h24"/>
+        <path d="M22 10 5 15l12 44 14-4"/>
+        <g transform="rotate(10 40 31)">
+          <rect x="22" y="7" width="36" height="48" rx="4"/>
+          <circle cx="34" cy="20" r="4"/>
+          <path d="m22 42 11-11 7 7 7-10 11 12M22 46h36"/>
+        </g>
       </svg>
-      {{.T "Private tool" "Outil privé"}}
+      {{.T "Personal project" "Projet personnel"}}
     </div>
-    <h2>Freebox Monitor</h2>
-    <p>{{.T "When a site won’t load, I can look back at the connection history to see whether the network went down or a DNS lookup failed. Time without measurements doesn’t count as downtime." "Quand un site ne répond pas, je peux consulter l’historique pour voir si j’ai perdu la connexion ou si une requête DNS a échoué. Les périodes sans mesure ne comptent pas comme des pannes."}}</p>
-    <ul class="tags">
-      <li>{{.T "Network monitoring" "Supervision réseau"}}</li><li>Go</li><li>SQLite</li>
-    </ul>
+    <h2>PiQnic</h2>
+    <p>{{.T "Two to six friends take turns giving clues with picture cards. Everyone can join a private room without creating an account. Colyseus keeps the game in sync so each clue appears in real time." "De deux à six amis se font deviner des mots à tour de rôle avec des cartes illustrées. On peut rejoindre un salon privé sans créer de compte. Colyseus synchronise la partie pour que chaque indice apparaisse en temps réel."}}</p>
+    <a href="https://piqnic.net/" target="_blank" rel="noopener noreferrer">{{.T "Play PiQnic" "Jouer à PiQnic"}} {{template "diagonal"}}</a>
   </article>
   <article>
-    <div class="project-status">
+    <div class="project-kind">
       <svg class="motif" aria-hidden="true" viewBox="0 0 64 64">
-        <path d="M13 44H8a4 4 0 0 1-4-4V11a4 4 0 0 1 4-4h13l6 7h20a4 4 0 0 1 4 4v5"/>
-        <path d="M17 57a4 4 0 0 1-4-4V24a4 4 0 0 1 4-4h14l6 7h19a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4zM13 34h47"/>
+        <path d="M12 8h26a8 8 0 0 1 8 8v12a8 8 0 0 1-8 8H23l-11 9v-9a8 8 0 0 1-8-8V16a8 8 0 0 1 8-8Z"/>
+        <path d="M46 23h6a8 8 0 0 1 8 8v12a8 8 0 0 1-8 8v9l-11-9H26a8 8 0 0 1-8-8v-3M14 18h22M14 26h13"/>
       </svg>
-      {{.T "Local prototype" "Prototype local"}}
+      {{.T "Freelance project" "Mission freelance"}}
     </div>
-    <h2>Tako</h2>
-    <p>{{.T "This prototype gives each organization its own workspace and checks membership before opening a project. If you switch organizations in another tab, the draft you’re editing stays with the right team." "Chaque organisation a son propre espace de travail et le prototype vérifie que vous en faites partie avant d’ouvrir un projet. Si vous changez d’organisation dans un autre onglet, votre brouillon reste rattaché à la bonne équipe."}}</p>
-    <ul class="tags">
-      <li>{{.T "Access control" "Gestion des accès"}}</li><li>Django</li><li>PostgreSQL</li>
-    </ul>
+    <h2>QueerView</h2>
+    <p>{{.T "I worked on this Django site to help LGBTQ+ people find inclusive employers in Germany, Austria and Switzerland. Anyone can read workplace reviews and share their own experience anonymously, without signing up." "J’ai contribué au développement de ce site en Django pour aider les personnes LGBTQ+ à trouver des employeurs inclusifs en Allemagne, en Autriche et en Suisse. On peut y lire des avis et témoigner anonymement, sans s’inscrire."}}</p>
+    <a href="https://queerview.net/" target="_blank" rel="noopener noreferrer">{{.T "Visit QueerView" "Voir QueerView"}} {{template "diagonal"}}</a>
   </article>
 </div>
 {{template "cta" .}}
