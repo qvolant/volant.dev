@@ -47,12 +47,15 @@ Use the host's runtime secret storage. Never put credentials in the repository, 
 
 | Environment variable | Purpose |
 | --- | --- |
-| SMTP_HOST | Mail server hostname |
+| SMTP_HOST | Mail server TCP address (hostname or IP, without port) |
+| SMTP_TLS_SERVER_NAME | Optional certificate hostname; defaults to SMTP_HOST |
 | SMTP_PORT | 587 for required STARTTLS or 465 for implicit TLS |
 | SMTP_FROM | Fixed, verified sender address |
 | SMTP_TO | Fixed recipient address |
 | SMTP_USERNAME, SMTP_PASSWORD | Optional pair for SMTP PLAIN over TLS |
 | TRUSTED_PROXY_CIDR | Optional network of a trusted direct reverse proxy |
+
+For mail on the same CapRover overlay, use the internal service DNS name as SMTP_HOST (for example srv-captain--stalwart), port 465, and the certificate DNS name as SMTP_TLS_SERVER_NAME (for example mail.volant.dev). TLS verification and SMTP authentication use that same expected certificate identity. If the mail server is external and its hostname matches the certificate, leave the override unset. No host files, static IPs, or TLS exceptions are needed.
 
 The visitor address is used as Reply-To. The site does not store messages or log their contents. Email is delivered through the configured provider, whose mailbox and retention rules apply. Requests are limited to 64 KiB. Up to five delivery attempts per client and duplicate suppression use a ten-minute window. Only eight sends can run concurrently. Quotas and message fingerprints are held in bounded process memory, pruned on subsequent attempts and reset on restart. A single replica is intended. Multiple replicas would enforce these limits independently.
 

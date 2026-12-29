@@ -218,7 +218,7 @@ func TestContactRateLimitUsesTrustedPeer(t *testing.T) {
 }
 
 func TestSMTPConfiguration(t *testing.T) {
-	for _, key := range []string{"HOST", "PORT", "FROM", "TO", "USERNAME", "PASSWORD"} {
+	for _, key := range []string{"HOST", "PORT", "TLS_SERVER_NAME", "FROM", "TO", "USERNAME", "PASSWORD"} {
 		t.Setenv("SMTP_"+key, "")
 	}
 	if sender, err := senderFromEnv(); sender != nil || err != nil {
@@ -234,7 +234,7 @@ func TestSMTPConfiguration(t *testing.T) {
 		t.Fatalf("complete SMTP settings rejected: %v", err)
 	}
 	for key, bad := range map[string]string{
-		"SMTP_PORT": "25", "SMTP_PASSWORD": "", "SMTP_FROM": "",
+		"SMTP_PORT": "25", "SMTP_PASSWORD": "", "SMTP_FROM": "", "SMTP_TLS_SERVER_NAME": "bad.example:465",
 		"SMTP_TO": "owner@example.org\r\nCc: other@example.org",
 	} {
 		t.Run(key, func(t *testing.T) {

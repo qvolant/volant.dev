@@ -14,17 +14,18 @@ import (
 )
 
 type smtpSender struct {
-	host, port, from, to, username, password string
+	host, port, tlsServerName, from, to, username, password string
 }
 
 func senderFromEnv() (Sender, error) {
 	s := smtpSender{
-		host:     os.Getenv("SMTP_HOST"),
-		port:     os.Getenv("SMTP_PORT"),
-		from:     os.Getenv("SMTP_FROM"),
-		to:       os.Getenv("SMTP_TO"),
-		username: os.Getenv("SMTP_USERNAME"),
-		password: os.Getenv("SMTP_PASSWORD"),
+		host:          os.Getenv("SMTP_HOST"),
+		port:          os.Getenv("SMTP_PORT"),
+		tlsServerName: os.Getenv("SMTP_TLS_SERVER_NAME"),
+		from:          os.Getenv("SMTP_FROM"),
+		to:            os.Getenv("SMTP_TO"),
+		username:      os.Getenv("SMTP_USERNAME"),
+		password:      os.Getenv("SMTP_PASSWORD"),
 	}
 	if s == (smtpSender{}) {
 		return nil, nil
@@ -32,6 +33,10 @@ func senderFromEnv() (Sender, error) {
 	if s.host == "" || strings.ContainsAny(s.host, " /\\\t\r\n@") ||
 		(strings.Contains(s.host, ":") && net.ParseIP(s.host) == nil) {
 		return nil, errors.New("SMTP_HOST must be a hostname or IP address without a port")
+	}
+	if s.tlsServerName != "" && (strings.ContainsAny(s.tlsServerName, " /\\\t\r\n@") ||
+		(strings.Contains(s.tlsServerName, ":") && net.ParseIP(s.tlsServerName) == nil)) {
+		return nil, errors.New("SMTP_TLS_SERVER_NAME must be a hostname or IP address without a port")
 	}
 	if s.port != "587" && s.port != "465" {
 		return nil, errors.New("SMTP_PORT must be 587 (STARTTLS) or 465 (implicit TLS)")
@@ -43,6 +48,17 @@ func senderFromEnv() (Sender, error) {
 		return nil, errors.New("SMTP_USERNAME and SMTP_PASSWORD must be configured together")
 	}
 	return &s, nil
+}
+
+func (s *smtpSender) serverName() string {
+	if s.tlsServerName != "" {
+		return s.tlsServerName
+	}
+	return s.host
+}
+
+func (s *smtpSender) tlsConfig() *tls.Config {
+	return &tls.Config{ServerName: s.serverName(), MinVersion: tls.VersionTLS12}
 }
 
 func (s *smtpSender) Send(ctx context.Context, msg Message) error {
@@ -60,13 +76,16 @@ func (s *smtpSender) Send(ctx context.Context, msg Message) error {
 		return err
 	}
 
+	return s.sendOverConn(conn, s.tlsConfig(), msg)
+}
+
+func (s *smtpSender) sendOverConn(conn net.Conn, cfg *tls.Config, msg Message) error {
 	// Never negotiate credentials or submit mail on an unencrypted connection.
-	cfg := &tls.Config{ServerName: s.host, MinVersion: tls.VersionTLS12}
 	stream := conn
 	if s.port == "465" {
 		stream = tls.Client(conn, cfg)
 	}
-	client, err := smtp.NewClient(stream, s.host)
+	client, err := smtp.NewClient(stream, s.serverName())
 	if err != nil {
 		return err
 	}
@@ -80,7 +99,7 @@ func (s *smtpSender) Send(ctx context.Context, msg Message) error {
 		}
 	}
 	if s.username != "" {
-		if err := client.Auth(smtp.PlainAuth("", s.username, s.password, s.host)); err != nil {
+		if err := client.Auth(smtp.PlainAuth("", s.username, s.password, s.serverName())); err != nil {
 			return err
 		}
 	}
