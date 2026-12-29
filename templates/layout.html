@@ -45,7 +45,7 @@
       <a lang="en" hreflang="en" href="{{or .English "/en"}}{{if .Sent}}?sent=1{{end}}" aria-label="EN – English" {{if not .FR}}aria-current="true"{{end}}>EN</a>
       <a lang="fr" hreflang="fr" href="{{or .French "/fr"}}{{if .Sent}}?sent=1{{end}}" aria-label="FR – Français" {{if .FR}}aria-current="true"{{end}}>FR</a>
     </div>
-    <a href="https://github.com/qvolant" class="github" aria-label="{{.T "Quentin Volant on GitHub" "Quentin Volant sur GitHub"}}">{{template "github"}}<span>GitHub</span>{{template "diagonal"}}</a>
+    <a href="https://github.com/qvolant" target="_blank" rel="noopener noreferrer" class="github" aria-label="{{.T "Quentin Volant on GitHub" "Quentin Volant sur GitHub"}}">{{template "github"}}<span>GitHub</span>{{template "diagonal"}}</a>
   </div>
 </header>
 <main id="main" tabindex="-1">
@@ -62,7 +62,7 @@
 </main>
 <footer class="wrap foot">
   <span>© Quentin Volant</span>
-  <a href="https://github.com/qvolant">GitHub {{template "diagonal"}}</a>
+  <a href="https://github.com/qvolant" target="_blank" rel="noopener noreferrer">GitHub {{template "diagonal"}}</a>
   <a href="#top">{{.T "Back to top" "Haut de page"}} {{template "arrow"}}</a>
 </footer>
 </body>

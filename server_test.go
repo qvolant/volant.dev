@@ -5,6 +5,7 @@ import (
 	"encoding/xml"
 	"fmt"
 	"net/http/httptest"
+	"net/url"
 	"regexp"
 	"slices"
 	"strings"
@@ -86,6 +87,7 @@ func TestLanguageAlternates(t *testing.T) {
 	}
 
 	link := regexp.MustCompile(`<link\b[^>]*>`)
+	anchor := regexp.MustCompile(`<a\b[^>]*\shref="([^"]*)"[^>]*>`)
 	titles := make(map[string]string)
 	for en, fr := range map[string]string{
 		"/en": "/fr", "/en/skills": "/fr/competences", "/en/resume": "/fr/parcours", "/en/contact": "/fr/contact",
@@ -114,6 +116,22 @@ func TestLanguageAlternates(t *testing.T) {
 				t.Errorf("%s: missing title or same title as %s", path, titles[lang+title])
 			}
 			titles[lang+title] = path
+			for _, match := range anchor.FindAllStringSubmatch(body, -1) {
+				tag, href := match[0], match[1]
+				u, err := url.Parse(href)
+				if err != nil {
+					t.Errorf("%s: invalid link %q: %v", path, href, err)
+					continue
+				}
+				newTab := strings.Contains(tag, `target="_blank"`)
+				if (u.Scheme == "http" || u.Scheme == "https") && !strings.EqualFold(u.Hostname(), "volant.dev") {
+					if !newTab || !strings.Contains(tag, `rel="noopener noreferrer"`) {
+						t.Errorf("%s: expected a protected new-tab link to %s", path, href)
+					}
+				} else if newTab {
+					t.Errorf("%s: %s should not open a new tab", path, href)
+				}
+			}
 			links := link.FindAllString(body, -1)
 			for locale, target := range pair {
 				if !slices.ContainsFunc(links, func(tag string) bool {
@@ -205,8 +223,8 @@ func TestWorkNavigation(t *testing.T) {
 				t.Errorf("%s: card %d should show %s and link to %s", tt.work, i+1, project.name, project.url)
 			}
 			for _, tag := range links {
-				if !strings.Contains(tag, `href="`+project.url+`"`) || !strings.Contains(tag, `target="_blank"`) || !strings.Contains(tag, `rel="noopener noreferrer"`) {
-					t.Errorf("%s: expected a protected new-tab link to %s, got %s", tt.work, project.url, tag)
+				if !strings.Contains(tag, `href="`+project.url+`"`) {
+					t.Errorf("%s: expected a link to %s, got %s", tt.work, project.url, tag)
 				}
 			}
 		}
