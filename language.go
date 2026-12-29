@@ -66,6 +66,9 @@ var routes = []route{
 	{"/skills", "/en/skills", "/fr/competences", "Backend Engineering, APIs & Deployment | Quentin Volant", "Développement backend, API et déploiement | Quentin Volant",
 		"How I design web applications, connect services through APIs and work with teams to test, deploy and monitor software in production.",
 		"Comment je conçois des applications web, relie des services par API et travaille avec les équipes pour tester, déployer et superviser les applications."},
+	{"/work", "/en/work", "/fr/projets", "My Work | Quentin Volant", "Mes projets | Quentin Volant",
+		"Explore my projects, from a multiplayer picture game and tools for tabletop RPGs to a connection monitor and a prototype for shared workspaces.",
+		"Découvrez mes projets, du jeu de devinettes en images aux outils pour le jeu de rôle, en passant par le suivi de connexion et un prototype d’espace de travail."},
 	{"/resume", "/en/resume", "/fr/parcours", "Quentin Volant | Senior Software Engineer Résumé", "CV de Quentin Volant | Ingénieur logiciel senior",
 		"My work as a software engineer, from building websites for local shops to leading technical changes at Akena Technologies and working at Silvr and Hucency.",
 		"Mon parcours de développeur, de mes premières missions en indépendant à mon poste chez Hucency, en passant par Akena Technologies et Silvr."},
@@ -94,5 +97,6 @@ func (p page) Title() string       { return p.T(p.enTitle, p.frTitle) }
 func (p page) Description() string { return p.T(p.enDescription, p.frDescription) }
 func (p page) Home() string        { return p.T("/en", "/fr") }
 func (p page) Skills() string      { return p.T("/en/skills", "/fr/competences") }
+func (p page) Work() string        { return p.T("/en/work", "/fr/projets") }
 func (p page) Resume() string      { return p.T("/en/resume", "/fr/parcours") }
 func (p page) Contact() string     { return p.T("/en/contact", "/fr/contact") }

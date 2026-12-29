@@ -1,0 +1,81 @@
+{{define "work"}}
+<section class="wrap intro projects-intro">
+  <p class="eyebrow">{{.T "Games & tools" "Jeux et outils"}}</p>
+  <h1>{{.T "My Work" "Mes projets"}}<span>.</span></h1>
+  <p class="lead">{{.T "Can we start a game without asking everyone to sign up? Did my connection really drop? I like projects that start with a question like that." "On peut lancer une partie sans demander à tout le monde de s’inscrire ? Est-ce que ma connexion s’est vraiment coupée ? J’aime bien les projets qui partent d’une question comme ça."}}</p>
+</section>
+<div class="wrap projects">
+  <article>
+    <div class="project-status">
+      <svg class="motif" aria-hidden="true" viewBox="0 0 64 64">
+        <path d="M22 10 5 15l12 44 14-4"/>
+        <g transform="rotate(10 40 31)">
+          <rect x="22" y="7" width="36" height="48" rx="4"/>
+          <circle cx="34" cy="20" r="4"/>
+          <path d="m22 42 11-11 7 7 7-10 11 12M22 46h36"/>
+        </g>
+      </svg>
+      {{.T "Live" "En ligne"}}
+    </div>
+    <h2>Volant Games &amp; PiQnic</h2>
+    <p>{{.T "In PiQnic, two to six friends take turns giving clues with picture cards. Volant Games handles sign-in, but you can join a private room as a guest. The game and the portal each have their own automated tests and releases." "Dans PiQnic, de deux à six amis se font deviner des mots à tour de rôle avec des cartes illustrées. Volant Games gère les comptes, mais on peut rejoindre un salon privé sans s’inscrire. Les tests et les déploiements sont automatisés séparément pour le jeu et le portail."}}</p>
+    <ul class="tags">
+      <li>{{.T "Single sign-on" "Authentification unique"}}</li><li>{{.T "Real-time play" "Jeu en temps réel"}}</li><li>GitHub Actions</li>
+    </ul>
+    <div class="project-links">
+      <a href="https://volant.games/">Volant Games {{template "diagonal"}}</a>
+      <a href="https://piqnic.net/">{{.T "Play PiQnic" "Jouer à PiQnic"}} {{template "diagonal"}}</a>
+    </div>
+  </article>
+  <article>
+    <div class="project-status">
+      <svg class="motif" aria-hidden="true" viewBox="0 0 64 64">
+        <path d="m32 3 26 15v28L32 61 6 46V18zM6 18l26 15 26-15M32 33v28"/>
+        <g fill="currentColor" stroke="none">
+          <ellipse cx="32" cy="18" rx="4" ry="2.6"/>
+          <ellipse cx="14" cy="30" rx="2.5" ry="3.5"/><ellipse cx="24" cy="47" rx="2.5" ry="3.5"/>
+          <ellipse cx="40" cy="47" rx="2.5" ry="3.5"/><ellipse cx="45" cy="38.5" rx="2.5" ry="3.5"/><ellipse cx="50" cy="30" rx="2.5" ry="3.5"/>
+        </g>
+      </svg>
+      {{.T "Live" "En ligne"}}
+    </div>
+    <h2>VTT Tools</h2>
+    <p>{{.T "When you’re running a tabletop role-playing game, you can look up an icon for a spell, cue a sound effect or roll 3D dice right in your browser. You can also turn a character portrait into a token and download it for your virtual tabletop." "Quand on mène une partie de jeu de rôle, on peut chercher l’icône d’un sort, lancer un bruitage ou jeter des dés en 3D depuis son navigateur. On peut aussi transformer le portrait d’un personnage en pion et le télécharger pour l’utiliser sur une table virtuelle."}}</p>
+    <ul class="tags">
+      <li>{{.T "API design" "Conception d’API"}}</li><li>Django</li><li>Vue.js</li>
+    </ul>
+    <div class="project-links">
+      <a href="https://vtt.tools/">{{.T "Explore VTT Tools" "Découvrir VTT Tools"}} {{template "diagonal"}}</a>
+    </div>
+  </article>
+  <article>
+    <div class="project-status">
+      <svg class="motif" aria-hidden="true" viewBox="0 0 64 64">
+        <rect x="4" y="8" width="56" height="40" rx="5"/>
+        <path d="M4 31h12l7-14 9 23 7-15 4 6h17M32 48v9m-12 0h24"/>
+      </svg>
+      {{.T "Private tool" "Outil privé"}}
+    </div>
+    <h2>Freebox Monitor</h2>
+    <p>{{.T "When a site won’t load, I can look back at the connection history to see whether the network went down or a DNS lookup failed. Time without measurements doesn’t count as downtime." "Quand un site ne répond pas, je peux consulter l’historique pour voir si j’ai perdu la connexion ou si une requête DNS a échoué. Les périodes sans mesure ne comptent pas comme des pannes."}}</p>
+    <ul class="tags">
+      <li>{{.T "Network monitoring" "Supervision réseau"}}</li><li>Go</li><li>SQLite</li>
+    </ul>
+  </article>
+  <article>
+    <div class="project-status">
+      <svg class="motif" aria-hidden="true" viewBox="0 0 64 64">
+        <path d="M13 44H8a4 4 0 0 1-4-4V11a4 4 0 0 1 4-4h13l6 7h20a4 4 0 0 1 4 4v5"/>
+        <path d="M17 57a4 4 0 0 1-4-4V24a4 4 0 0 1 4-4h14l6 7h19a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4zM13 34h47"/>
+      </svg>
+      {{.T "Local prototype" "Prototype local"}}
+    </div>
+    <h2>Tako</h2>
+    <p>{{.T "This prototype gives each organization its own workspace and checks membership before opening a project. If you switch organizations in another tab, the draft you’re editing stays with the right team." "Chaque organisation a son propre espace de travail et le prototype vérifie que vous en faites partie avant d’ouvrir un projet. Si vous changez d’organisation dans un autre onglet, votre brouillon reste rattaché à la bonne équipe."}}</p>
+    <ul class="tags">
+      <li>{{.T "Access control" "Gestion des accès"}}</li><li>Django</li><li>PostgreSQL</li>
+    </ul>
+  </article>
+</div>
+{{template "cta" .}}
+{{end}}

@@ -20,10 +20,11 @@ Open [the local site](http://127.0.0.1:8080/). The default listener is loopback 
 | --- | --- | --- |
 | / | /en | /fr |
 | /skills | /en/skills | /fr/competences |
+| /work | /en/work | /fr/projets |
 | /resume | /en/resume | /fr/parcours |
 | /contact | /en/contact | /fr/contact |
 
-Neutral requests return temporary, uncached redirects based on the browser’s weighted `Accept-Language` header. English is the fallback. The EN/FR links go straight to equivalent pages and all navigation stays in that language, without cookies. Legacy .html links redirect to neutral paths. The old confirmation URL leads to Contact. The sitemap contains only the eight localized pages.
+Neutral requests return temporary, uncached redirects based on the browser’s weighted `Accept-Language` header. English is the fallback. The EN/FR links go straight to equivalent pages and all navigation stays in that language, without cookies. Legacy .html links redirect to neutral paths. The old confirmation URL leads to Contact. The sitemap contains only the ten localized pages.
 
 The asset list in `server.go` is explicit. Never serve the checkout as a static directory. The old portfolio, project images and CV download are withheld. Review their contents and obtain the owner's approval before making any public. Manrope and Caveat are served locally with their SIL Open Font Licenses in `static/fonts`.
 

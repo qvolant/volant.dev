@@ -62,9 +62,9 @@ a svg { vertical-align: middle }
 .brand { font-size: 1.45rem; letter-spacing: -.06em; line-height: 1 }
 .brand span { color: #65655e }
 .symbol { margin-right: .55rem; width: 2rem }
-nav { gap: clamp(1.5rem,3vw,3rem) }
+nav { gap: clamp(1.25rem,2.4vw,2.5rem) }
 nav a,.github,.foot { font-size: .9375rem }
-nav a { display: grid; align-items: center; position: relative }
+nav a { display: grid; align-items: center; position: relative; white-space: nowrap }
 nav a::after {
   content: "";
   position: absolute;
@@ -159,6 +159,37 @@ nav a:hover::after,nav [aria-current]::after { transform: scaleX(1) }
 .history a { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.75rem; font-weight: 700 }
 .history a + p { margin-top: .25rem }
 
+/* Selected projects */
+.projects-intro h1 { word-spacing: .08em }
+.projects-intro .lead { text-wrap: balance }
+.projects { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)) }
+.projects article {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+  padding-block: clamp(2.5rem,4vw,3.75rem);
+}
+.projects article:nth-child(odd) { padding-right: 9% }
+.projects article:nth-child(even) { padding-left: 9%; border-left: 1px solid var(--line) }
+.project-status {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.4rem;
+  color: var(--muted);
+  font: bold .82rem/1.4 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.project-status .motif { width: 3.25rem; margin: 0; color: var(--orange); stroke-linejoin: round; stroke-linecap: round }
+.projects h2 { font-size: clamp(1.8rem,3vw,2.5rem) }
+.projects p { margin: 1rem 0 1.5rem }
+.projects .tags { margin-top: auto }
+.project-links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: 1.3rem }
+.project-links a { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.75rem; font-size: 1rem; font-weight: 750 }
+.project-links a:hover { color: #ac3212 }
+.project-links svg { width: 1rem; height: 1rem }
+
 /* Contact */
 .contact h1 { font-size: clamp(3rem,6.1vw,5.2rem) }
 .signature { gap: .9rem; font: 600 2.25rem/1 Caveat,cursive; margin-top: 2rem }
@@ -195,10 +226,12 @@ textarea { resize: vertical; min-height: 9rem }
   .columns article + article { border: 0 }
   .fields { grid-template-columns: 1fr }
 }
-@media (max-width: 49rem) {
-  .wrap { width: min(89%,38rem) }
+@media (max-width: 56rem) {
   .mast { flex-wrap: wrap; padding-top: .9rem; gap: .35rem; padding-bottom: .6rem }
   nav { order: 3; width: 100%; gap: .35rem; justify-content: space-between; flex-wrap: wrap }
+}
+@media (max-width: 49rem) {
+  .wrap { width: min(89%,38rem) }
   :lang(fr) nav a { font-size: clamp(.8rem,3.8vw,.94rem) }
   .brand { font-size: 1.22rem }
   .symbol { width: 1.7rem }
@@ -224,17 +257,31 @@ textarea { resize: vertical; min-height: 9rem }
   .columns p { grid-column: 2; margin-top: .4rem }
   .columns .motif { width: 2.4rem; margin: 0 }
   .services .motif { width: 2.75rem; margin-bottom: 1rem }
+  .projects { grid-template-columns: minmax(0,1fr) }
+  .projects article:nth-child(n) { padding: 2.25rem 0; border-left: 0 }
+  .project-status { margin-bottom: 1rem }
+  .project-status .motif { width: 2.75rem }
+  .projects p { font-size: 1rem }
   .story p,.services p,.columns p,.history p { font-size: 1rem }
   .signature { display: none }
   .foot { font-size: .83rem; gap: 1rem; flex-wrap: wrap }
   .call { gap: 1.6rem }
   .contact,.intro { padding-block: 2.5rem }
 }
+@media (max-width: 30rem) {
+  :lang(fr) nav {
+    display: grid;
+    grid-template-columns: repeat(6,minmax(0,1fr));
+    justify-items: center;
+    gap: 0;
+  }
+  :lang(fr) nav a { grid-column: span 2; font-size: clamp(.8rem,3.75vw,.94rem) }
+  :lang(fr) nav a:nth-child(4) { grid-column: 2 / span 2 }
+}
 @media (max-width: 23rem) {
   .brand { font-size: 1rem }
   .symbol { width: 1.4rem; margin-right: .25rem }
   .tools { gap: 0 }
-  :lang(fr) nav a { font-size: .75rem }
   .hero .actions { gap: .7rem }
   .hero .actions a { font-size: .84rem; gap: .28rem }
   .hero .actions .button { padding-inline: .8rem }
@@ -256,4 +303,5 @@ textarea { resize: vertical; min-height: 9rem }
   .intro,.history { padding-block: 1.5rem }
   .history { display: block }
   .history li { break-inside: avoid; margin-top: 1rem }
+  .projects article { break-inside: avoid }
 }

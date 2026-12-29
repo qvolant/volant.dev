@@ -85,7 +85,7 @@ func newServer(sender Sender) http.Handler {
 	for from, to := range map[string]string{
 		"/index.html": "/", "/skills.html": "/skills", "/resume.html": "/resume",
 		"/contact.html": "/contact", "/confirm.html": "/contact",
-		"/skills/": "/skills", "/resume/": "/resume", "/contact/": "/contact",
+		"/skills/": "/skills", "/work/": "/work", "/resume/": "/resume", "/contact/": "/contact",
 	} {
 		if strings.HasSuffix(from, "/") {
 			from += "{$}"

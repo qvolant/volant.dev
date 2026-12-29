@@ -51,6 +51,8 @@ func TestLanguageNegotiation(t *testing.T) {
 		{"/", "", "/en"},
 		{"/resume", "de, es", "/en/resume"},
 		{"/skills", "fr-CA, en;q=0.8", "/fr/competences"},
+		{"/work", "", "/en/work"},
+		{"/work", "en;q=0.4, fr-CA", "/fr/projets"},
 		{"/resume", "en-US;q=0.3, fr-FR;q=0.9", "/fr/parcours"},
 		{"/contact", "de, fr-BE;q=0.8, en;q=0.7", "/fr/contact"},
 		{"/skills", "fr;q=0.2, en;q=0.9", "/en/skills"},
@@ -87,6 +89,7 @@ func TestLanguageAlternates(t *testing.T) {
 	titles := make(map[string]string)
 	for en, fr := range map[string]string{
 		"/en": "/fr", "/en/skills": "/fr/competences", "/en/resume": "/fr/parcours", "/en/contact": "/fr/contact",
+		"/en/work": "/fr/projets",
 	} {
 		pair := map[string]string{"en": en, "fr": fr}
 		for lang, path := range pair {
@@ -121,6 +124,41 @@ func TestLanguageAlternates(t *testing.T) {
 					t.Errorf("%s: missing %s alternate to %s", path, locale, target)
 				}
 			}
+		}
+	}
+}
+
+func TestWorkNavigation(t *testing.T) {
+	server := newServer(nil)
+	get := func(path string) string {
+		w := httptest.NewRecorder()
+		server.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
+		return w.Body.String()
+	}
+	nav := regexp.MustCompile(`(?s)<nav\b[^>]*>.*?</nav>`)
+	for _, tt := range []struct{ home, work, alternate, label string }{
+		{"/en", "/en/work", "/fr/projets", "My Work"},
+		{"/fr", "/fr/projets", "/en/work", "Mes projets"},
+	} {
+		link := regexp.MustCompile(`<a\b[^>]*href="` + tt.work + `"[^>]*>\s*` + tt.label + `\s*</a>`)
+		if !link.MatchString(nav.FindString(get(tt.home))) {
+			t.Errorf("%s: missing %q in main navigation", tt.home, tt.label)
+		}
+		body := get(tt.work)
+		current := link.FindString(nav.FindString(body))
+		if !strings.Contains(current, `aria-current="page"`) {
+			t.Errorf("%s: %q must be the current menu item", tt.work, tt.label)
+		}
+		if !strings.Contains(body, `href="`+tt.alternate+`"`) {
+			t.Errorf("%s: language switch must lead to %s", tt.work, tt.alternate)
+		}
+		canonical := regexp.MustCompile(`<link\b[^>]*rel="canonical"[^>]*>`).FindString(body)
+		if !strings.Contains(canonical, `href="https://volant.dev`+tt.work+`"`) {
+			t.Errorf("%s: missing localized canonical URL", tt.work)
+		}
+		heading := regexp.MustCompile(`<h1\b[^>]*>\s*` + tt.label + `\b`)
+		if !heading.MatchString(body) || strings.Count(body, "<article") < 2 {
+			t.Errorf("%s: expected a %q heading and multiple projects", tt.work, tt.label)
 		}
 	}
 }

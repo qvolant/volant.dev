@@ -23,7 +23,7 @@
   <link rel="icon" type="image/svg+xml" sizes="any" href="/static/img/volant-v.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="/static/img/volant-v-180.png">
   <link rel="preload" href="/static/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/site.css?v=relief">
+  <link rel="stylesheet" href="/static/site.css?v=work">
   <script defer src="/static/site.js"></script>
   {{if eq .Neutral "/"}}<script type="application/ld+json">
     {"@context":"https://schema.org","@type":"Person","name":"Quentin Volant","url":"https://volant.dev/","image":"https://volant.dev/static/img/portrait-relief.webp","jobTitle":"{{.T "Senior Software Engineer" "Ingénieur logiciel senior"}}","knowsAbout":["{{.T "Backend engineering" "Développement backend"}}","DevOps","{{.T "Web application development" "Développement d’applications web"}}","{{.T "API integration" "Intégration d’API"}}","{{.T "Automation" "Automatisation"}}"],"sameAs":["https://github.com/qvolant","https://www.linkedin.com/in/quentin-volant/","https://gitlab.com/qvolant","https://x.com/QVolant"]}
@@ -36,13 +36,14 @@
   <nav aria-label="{{.T "Main" "Navigation principale"}}">
     <a href="{{.Home}}" {{if eq .Neutral "/"}}aria-current="page"{{end}}>{{.T "About" "À propos"}}</a>
     <a href="{{.Skills}}" {{if eq .Neutral "/skills"}}aria-current="page"{{end}}>{{.T "Skills" "Compétences"}}</a>
+    <a href="{{.Work}}" {{if eq .Neutral "/work"}}aria-current="page"{{end}}>{{.T "My Work" "Mes projets"}}</a>
     <a href="{{.Resume}}" {{if eq .Neutral "/resume"}}aria-current="page"{{end}}>{{.T "Résumé" "Parcours"}}</a>
     <a href="{{.Contact}}" {{if eq .Neutral "/contact"}}aria-current="page"{{end}}>Contact</a>
   </nav>
   <div class="tools">
     <div class="languages" role="group" aria-label="{{.T "Language" "Langue"}}">
-      <a lang="en" hreflang="en" href="{{or .English "/en"}}{{if .Sent}}?sent=1{{end}}" aria-label="English" {{if not .FR}}aria-current="true"{{end}}>EN</a>
-      <a lang="fr" hreflang="fr" href="{{or .French "/fr"}}{{if .Sent}}?sent=1{{end}}" aria-label="Français" {{if .FR}}aria-current="true"{{end}}>FR</a>
+      <a lang="en" hreflang="en" href="{{or .English "/en"}}{{if .Sent}}?sent=1{{end}}" aria-label="EN – English" {{if not .FR}}aria-current="true"{{end}}>EN</a>
+      <a lang="fr" hreflang="fr" href="{{or .French "/fr"}}{{if .Sent}}?sent=1{{end}}" aria-label="FR – Français" {{if .FR}}aria-current="true"{{end}}>FR</a>
     </div>
     <a href="https://github.com/qvolant" class="github" aria-label="{{.T "Quentin Volant on GitHub" "Quentin Volant sur GitHub"}}">{{template "github"}}<span>GitHub</span>{{template "diagonal"}}</a>
   </div>
@@ -50,6 +51,7 @@
 <main id="main" tabindex="-1">
   {{if eq .Neutral "/"}}{{template "home" .}}
   {{else if eq .Neutral "/skills"}}{{template "skills" .}}
+  {{else if eq .Neutral "/work"}}{{template "work" .}}
   {{else if eq .Neutral "/resume"}}{{template "resume" .}}
   {{else if eq .Neutral "/contact"}}{{template "contact" .}}
   {{else}}<section class="wrap intro">
