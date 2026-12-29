@@ -1,0 +1,35 @@
+{{define "privacy"}}
+<section class="wrap intro privacy">
+  <p class="eyebrow">{{.T "Page views" "Pages vues"}}</p>
+  <h1>{{.T "Privacy" "Confidentialité"}}<span>.</span></h1>
+  <p class="lead">{{.T "I use Matomo on my own server to see how often each page of volant.dev is viewed. I don’t count visits to this page." "J’utilise Matomo sur mon propre serveur pour savoir combien de fois chaque page de volant.dev est consultée. Cette page ne fait pas partie du comptage."}}</p>
+</section>
+<div class="wrap services privacy">
+  <section>
+    <h2>{{.T "What I count" "Ce que je mesure"}}</h2>
+    <div>
+      <p>{{.T "The counter sends the page’s standard address, including its language. It leaves out search parameters, anything after the # sign, the page you came from and anything you type into the contact form." "Le compteur envoie l’adresse de la page, langue comprise. Il exclut les paramètres de l’adresse, la partie après le signe #, la page d’origine et tout ce que vous saisissez dans le formulaire de contact."}}</p>
+      <p>{{.T "Matomo masks your IP address before storing statistics. I use these counts only in aggregate, without tracking cookies, advertising or visitor profiles." "Matomo masque votre adresse IP avant d’enregistrer les statistiques. Je consulte uniquement les totaux, sans cookies de suivi, publicité ni profilage."}}</p>
+    </div>
+  </section>
+  <section>
+    <h2>{{.T "Your choice" "Votre choix"}}</h2>
+    <div>
+      <p>{{.T "You can opt out for this site in this browser. Only your refusal is saved in local storage. You can undo it here or by clearing the site’s data. I also respect Do Not Track and Global Privacy Control." "Vous pouvez refuser le comptage pour ce site dans ce navigateur. Seul votre refus est enregistré dans le stockage local. Vous pouvez l’annuler ici ou en effaçant les données du site. Je respecte aussi les signaux Do Not Track et Global Privacy Control."}}</p>
+      <p id="pageview-status" role="status" aria-live="polite" {{if .PrivacySignal}}data-server-signal="true"{{end}}
+        data-allowed="{{.T "You haven’t opted out in this browser." "Vous n’avez pas refusé le comptage dans ce navigateur."}}"
+        data-disabled="{{.T "You’ve opted out in this browser." "Vous avez refusé le comptage dans ce navigateur."}}"
+        data-temporary="{{.T "Your browser couldn’t save a lasting preference. Counting is off only in this tab until you close it." "Votre navigateur n’a pas pu enregistrer votre choix durablement. Le comptage est désactivé uniquement dans cet onglet jusqu’à sa fermeture."}}"
+        data-signal="{{.T "Your browser’s privacy signal has turned off counting." "Le signal de confidentialité de votre navigateur désactive le comptage."}}"
+        data-legacy="{{.T "Counting is off because of a previous Matomo opt-out cookie." "Un ancien cookie de refus de Matomo désactive le comptage."}}"
+        data-unavailable="{{.T "Your browser won’t let me check your choice, so page views aren’t counted." "Votre navigateur ne me permet pas de vérifier votre choix. Le comptage est désactivé."}}"
+        data-failed="{{.T "Your browser couldn’t save this change. You can turn on Do Not Track instead." "Votre navigateur n’a pas pu enregistrer ce changement. Vous pouvez activer Do Not Track."}}"></p>
+      <button id="pageview-toggle" type="button" class="button" hidden aria-describedby="pageview-status"
+        data-refuse="{{.T "Stop counting my page views" "Refuser le comptage"}}"
+        data-restore="{{.T "Allow page counts again" "Réactiver le comptage"}}"></button>
+      <noscript><p>{{.T "JavaScript is off. Page views aren’t counted and this setting can’t be changed here." "JavaScript est désactivé. Les pages vues ne sont pas comptées et ce réglage ne peut pas être modifié ici."}}</p></noscript>
+      <a class="text-link" href="{{.Contact}}">{{.T "Ask me about privacy" "Me poser une question"}} {{template "arrow"}}</a>
+    </div>
+  </section>
+</div>
+{{end}}

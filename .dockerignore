@@ -4,6 +4,7 @@
 !templates/*.html
 !static/site.css
 !static/site.js
+!static/pageview.js
 !static/img/portrait-relief.webp
 !favicon.ico
 !static/img/volant-v.svg

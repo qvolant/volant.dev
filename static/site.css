@@ -188,6 +188,12 @@ nav a:hover::after,nav [aria-current]::after { transform: scaleX(1) }
 .projects a:hover { color: #ac3212 }
 .projects a svg { width: 1rem; height: 1rem }
 
+/* Privacy preferences */
+.privacy h1 { font-size: min(13vw,6.5rem) }
+.privacy .button[hidden] { display: none }
+.privacy .button,.privacy .text-link { margin-top: 1rem; max-width: 100% }
+#pageview-status { color: var(--ink); font-weight: 750 }
+
 /* Contact */
 .contact h1 { font-size: clamp(3rem,6.1vw,5.2rem) }
 .signature { gap: .9rem; font: 600 2.25rem/1 Caveat,cursive; margin-top: 2rem }
@@ -268,6 +274,8 @@ textarea { resize: vertical; min-height: 9rem }
   .contact,.intro { padding-block: 2.5rem }
 }
 @media (max-width: 30rem) {
+  .foot { justify-content: space-between; gap: .5rem }
+  .foot span { width: 100% }
   :lang(fr) nav {
     display: grid;
     grid-template-columns: repeat(6,minmax(0,1fr));
@@ -286,7 +294,6 @@ textarea { resize: vertical; min-height: 9rem }
   .hero .actions .button { padding-inline: .8rem }
   .heading h2 { font-size: 1.9rem }
   nav a { font-size: .86rem }
-  .foot span { width: 100% }
 }
 @container (max-width: 13rem) {
   .illustration .hello { font-size: 11cqw }

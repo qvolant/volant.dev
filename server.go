@@ -6,12 +6,13 @@ import (
 	"html/template"
 	"io/fs"
 	"net/http"
+	"os"
 	"strings"
 )
 
 // Embedding named files keeps private drafts and legacy downloads out of the binary.
 //
-//go:embed static/site.css static/site.js static/img/portrait-relief.webp
+//go:embed static/site.css static/site.js static/pageview.js static/img/portrait-relief.webp
 //go:embed favicon.ico static/img/volant-v.svg static/img/volant-v-16.png static/img/volant-v-32.png static/img/volant-v-180.png
 //go:embed static/fonts/manrope.woff2 static/fonts/caveat.woff2 static/fonts/Manrope-OFL.txt static/fonts/Caveat-OFL.txt
 var public embed.FS
@@ -28,6 +29,9 @@ func render(w http.ResponseWriter, status int, p page) {
 		return
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	if p.CountPageview {
+		w.Header().Set("Content-Security-Policy", w.Header().Get("Content-Security-Policy")+"; connect-src https://anna.volant.dev/matomo.php")
+	}
 	w.WriteHeader(status)
 	_, _ = w.Write(body.Bytes())
 }
@@ -47,13 +51,48 @@ var publicPages = func() map[string]page {
 	return out
 }()
 
+func privacySignal(h http.Header) bool {
+	for _, name := range []string{"DNT", "Sec-GPC"} {
+		for _, line := range h.Values(name) {
+			for _, value := range strings.Split(line, ",") {
+				if strings.TrimSpace(value) == "1" {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
+func eligiblePageview(r *http.Request, p page) bool {
+	// In production the TLS-terminating proxy overwrites X-Forwarded-Proto.
+	proto := r.Header.Values("X-Forwarded-Proto")
+	https := r.TLS != nil || (len(proto) == 1 && proto[0] == "https")
+	if !https || r.Host != "volant.dev" || r.Method != http.MethodGet ||
+		r.URL.EscapedPath() != p.Path() || p.PrivacySignal {
+		return false
+	}
+	switch p.Neutral {
+	case "/", "/skills", "/work", "/resume":
+		return true
+	case "/contact":
+		return !r.URL.ForceQuery && r.URL.RawQuery == ""
+	}
+	return false
+}
+
 func newServer(sender Sender) http.Handler {
+	measure := os.Getenv("VOLANT_MATOMO") == "production"
 	mux := http.NewServeMux()
 	for path, p := range publicPages {
 		mux.HandleFunc("GET "+path, func(w http.ResponseWriter, r *http.Request) {
 			view := p
-			if path == p.Contact() {
+			if measure || path == p.Privacy() || path == p.Contact() {
 				w.Header().Set("Cache-Control", "no-store")
+			}
+			view.PrivacySignal = privacySignal(r.Header)
+			view.CountPageview = measure && eligiblePageview(r, view)
+			if path == p.Contact() {
 				view.Sent = r.URL.Query().Get("sent") == "1"
 				if view.Sent {
 					w.Header().Set("X-Robots-Tag", "noindex")
@@ -86,6 +125,7 @@ func newServer(sender Sender) http.Handler {
 		"/index.html": "/", "/skills.html": "/skills", "/resume.html": "/resume",
 		"/contact.html": "/contact", "/confirm.html": "/contact",
 		"/skills/": "/skills", "/work/": "/work", "/resume/": "/resume", "/contact/": "/contact",
+		"/privacy/": "/privacy",
 	} {
 		if strings.HasSuffix(from, "/") {
 			from += "{$}"

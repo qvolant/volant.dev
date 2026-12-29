@@ -54,6 +54,8 @@ func TestLanguageNegotiation(t *testing.T) {
 		{"/skills", "fr-CA, en;q=0.8", "/fr/competences"},
 		{"/work", "", "/en/work"},
 		{"/work", "en;q=0.4, fr-CA", "/fr/projets"},
+		{"/privacy", "", "/en/privacy"},
+		{"/privacy", "fr-CA", "/fr/confidentialite"},
 		{"/resume", "en-US;q=0.3, fr-FR;q=0.9", "/fr/parcours"},
 		{"/contact", "de, fr-BE;q=0.8, en;q=0.7", "/fr/contact"},
 		{"/skills", "fr;q=0.2, en;q=0.9", "/en/skills"},
@@ -88,10 +90,11 @@ func TestLanguageAlternates(t *testing.T) {
 
 	link := regexp.MustCompile(`<link\b[^>]*>`)
 	anchor := regexp.MustCompile(`<a\b[^>]*\shref="([^"]*)"[^>]*>`)
+	footer := regexp.MustCompile(`(?s)<footer\b[^>]*>.*?</footer>`)
 	titles := make(map[string]string)
 	for en, fr := range map[string]string{
 		"/en": "/fr", "/en/skills": "/fr/competences", "/en/resume": "/fr/parcours", "/en/contact": "/fr/contact",
-		"/en/work": "/fr/projets",
+		"/en/work": "/fr/projets", "/en/privacy": "/fr/confidentialite",
 	} {
 		pair := map[string]string{"en": en, "fr": fr}
 		for lang, path := range pair {
@@ -116,6 +119,10 @@ func TestLanguageAlternates(t *testing.T) {
 				t.Errorf("%s: missing title or same title as %s", path, titles[lang+title])
 			}
 			titles[lang+title] = path
+			privacy := map[string]string{"en": "/en/privacy", "fr": "/fr/confidentialite"}[lang]
+			if !strings.Contains(footer.FindString(body), `href="`+privacy+`"`) {
+				t.Errorf("%s: footer missing privacy link to %s", path, privacy)
+			}
 			for _, match := range anchor.FindAllStringSubmatch(body, -1) {
 				tag, href := match[0], match[1]
 				u, err := url.Parse(href)
@@ -143,6 +150,74 @@ func TestLanguageAlternates(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+func TestPageviewEligibility(t *testing.T) {
+	const site = "https://volant.dev"
+	const base = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+	const connect = "connect-src https://anna.volant.dev/matomo.php"
+	t.Setenv("VOLANT_MATOMO", "")
+	off := newServer(nil)
+	t.Setenv("VOLANT_MATOMO", "production")
+	on := newServer(nil)
+	for _, tt := range []struct {
+		name, method, target, header, value string
+		status                              int
+		page                                string
+	}{
+		{"default off", "GET", site + "/en/work", "", "", 200, ""},
+		{"canonical only", "GET", site + "/en/work?private=value", "", "", 200, "/en/work"},
+		{"proxy", "GET", "http://volant.dev/fr/projets", "X-Forwarded-Proto", "https", 200, "/fr/projets"},
+		{"plain contact", "GET", site + "/en/contact", "", "", 200, "/en/contact"},
+		{"HTTP", "GET", "http://volant.dev/en", "", "", 200, ""},
+		{"ambiguous proxy", "GET", "http://volant.dev/en", "X-Forwarded-Proto", "https, http", 200, ""},
+		{"other host", "GET", "https://preview.volant.dev/en", "X-Forwarded-Host", "volant.dev", 200, ""},
+		{"explicit port", "GET", site + ":8443/en", "", "", 200, ""},
+		{"escaped path", "GET", site + "/en/%77ork", "", "", 200, ""},
+		{"DNT", "GET", site + "/en/work", "DNT", "1", 200, ""},
+		{"GPC", "GET", site + "/fr/projets", "Sec-GPC", "1", 200, ""},
+		{"redirect", "GET", site + "/work", "", "", 302, ""},
+		{"not found", "GET", site + "/fr/missing", "", "", 404, ""},
+		{"HEAD", "HEAD", site + "/en/work", "", "", 200, ""},
+		{"form error", "POST", site + "/fr/contact", "Content-Type", "application/x-www-form-urlencoded", 422, ""},
+		{"contact query", "GET", site + "/en/contact?name=private", "", "", 200, ""},
+		{"empty contact query", "GET", site + "/fr/contact?", "", "", 200, ""},
+		{"confirmation", "GET", site + "/fr/contact?sent=1", "", "", 200, ""},
+		{"privacy", "GET", site + "/en/privacy", "", "", 200, ""},
+		{"confidentialite", "GET", site + "/fr/confidentialite", "", "", 200, ""},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			server := on
+			if tt.name == "default off" {
+				server = off
+			}
+			r := httptest.NewRequest(tt.method, tt.target, nil)
+			if tt.header != "" {
+				r.Header.Set(tt.header, tt.value)
+			}
+			w := httptest.NewRecorder()
+			server.ServeHTTP(w, r)
+			if w.Code != tt.status || w.Header().Get("Set-Cookie") != "" {
+				t.Errorf("want %d without cookies, got %d with cookies=%t", tt.status, w.Code, w.Header().Get("Set-Cookie") != "")
+			}
+			body := w.Body.String()
+			want := strings.Split(base, "; ")
+			if tt.page != "" {
+				want = append(want, connect)
+				if strings.Count(body, "data-matomo-page") != 1 || !strings.Contains(body, `data-matomo-page="`+tt.page+`"`) {
+					t.Errorf("expected only the canonical pageview path %q", tt.page)
+				}
+			} else if strings.Contains(body, "data-matomo-page") || strings.Contains(body, `src="/static/pageview.js`) {
+				t.Error("unexpected pageview marker or script")
+			}
+			got := strings.Split(strings.TrimSuffix(w.Header().Get("Content-Security-Policy"), ";"), "; ")
+			slices.Sort(got)
+			slices.Sort(want)
+			if !slices.Equal(got, want) {
+				t.Errorf("unexpected CSP: %v, want %v", got, want)
+			}
+		})
 	}
 }
 

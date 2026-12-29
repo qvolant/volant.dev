@@ -23,10 +23,23 @@ Open [the local site](http://127.0.0.1:8080/). The default listener is loopback 
 | /work | /en/work | /fr/projets |
 | /resume | /en/resume | /fr/parcours |
 | /contact | /en/contact | /fr/contact |
+| /privacy | /en/privacy | /fr/confidentialite |
 
-Neutral requests return temporary, uncached redirects based on the browser’s weighted `Accept-Language` header. English is the fallback. The EN/FR links go straight to equivalent pages and all navigation stays in that language, without cookies. Legacy .html links redirect to neutral paths. The old confirmation URL leads to Contact. The sitemap contains only the ten localized pages.
+Neutral requests return temporary, uncached redirects based on the browser’s weighted `Accept-Language` header. English is the fallback. The EN/FR links go straight to equivalent pages and all navigation stays in that language, without cookies. Legacy .html links redirect to neutral paths. The old confirmation URL leads to Contact. The sitemap contains only the twelve localized pages.
 
 The asset list in `server.go` is explicit. Never serve the checkout as a static directory. The old portfolio, project images and CV download are withheld. Review their contents and obtain the owner's approval before making any public. Manrope and Caveat are served locally with their SIL Open Font Licenses in `static/fonts`.
+
+## Production page counts
+
+Leave `VOLANT_MATOMO` unset for development, previews and tests. Only the exact value `production` enables the feature at server startup. To disable it, unset the variable and restart. Before enabling it, verify that Matomo site 1 still masks IP addresses and enforces cookieless measurement. The production reverse proxy must preserve the original Host, overwrite `X-Forwarded-Proto` with the actual protocol and prevent direct access to the application port.
+
+Only HTTPS GET requests to the exact host `volant.dev` and canonical localized About, Skills, My Work, Résumé and Contact paths can load the local pageview script. Contact requests with any query, form submissions, confirmations, Privacy, redirects, errors and static assets are excluded. The server honors Do Not Track and Global Privacy Control and prevents caching of personalized HTML. Only eligible responses allow a connection to the Matomo endpoint.
+
+The browser sends at most one credentialless POST to `https://anna.volant.dev/matomo.php` with fixed tracking parameters for site 1 and the canonical localized URL. It excludes query strings, fragments, referrers, titles, identifiers and form data. The Go server never sends analytics. Framed pages, prerenders, WebDriver, browser privacy signals, an existing Matomo opt-out cookie and unreadable preferences all suppress the request.
+
+Use the Privacy footer link to opt out or reverse that choice. The browser stores only an explicit refusal in `localStorage` under `volant.pageviews.disabled`. If that write fails, the control tries `sessionStorage` for the current tab and reports whether the choice was saved. No preference data is written on an ordinary visit. The control works independently of the measurement script.
+
+Never send test requests to the live endpoint. Use local Go handler tests and intercept all browser network requests before simulating the production origin. Return local fixtures or block requests, including any requests to Matomo.
 
 ## Contact delivery
 

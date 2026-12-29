@@ -75,14 +75,19 @@ var routes = []route{
 	{"/contact", "/en/contact", "/fr/contact", "Contact Quentin Volant | Software Engineering", "Contacter Quentin Volant | Développement logiciel",
 		"Have a question about a backend project, an API or a role on your engineering team? Send me a few lines about what you’re working on.",
 		"Un projet d’application web, une question sur une API ou un poste à me proposer ? Écrivez-moi pour m’en parler. Quelques lignes suffisent pour commencer."},
+	{"/privacy", "/en/privacy", "/fr/confidentialite", "Privacy | Quentin Volant", "Confidentialité | Quentin Volant",
+		"How I count page views on volant.dev with Matomo, what stays private and how to opt out in this browser.",
+		"Comment je compte les pages vues sur volant.dev avec Matomo, quelles données restent privées et comment désactiver le comptage dans ce navigateur."},
 }
 
 type page struct {
 	route
-	Lang   string
-	Values Message
-	Errors map[string]string
-	Sent   bool
+	Lang          string
+	Values        Message
+	Errors        map[string]string
+	Sent          bool
+	CountPageview bool
+	PrivacySignal bool
 }
 
 func (p page) FR() bool { return p.Lang == "fr" }
@@ -100,3 +105,4 @@ func (p page) Skills() string      { return p.T("/en/skills", "/fr/competences")
 func (p page) Work() string        { return p.T("/en/work", "/fr/projets") }
 func (p page) Resume() string      { return p.T("/en/resume", "/fr/parcours") }
 func (p page) Contact() string     { return p.T("/en/contact", "/fr/contact") }
+func (p page) Privacy() string     { return p.T("/en/privacy", "/fr/confidentialite") }

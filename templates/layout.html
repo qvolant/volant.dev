@@ -23,8 +23,9 @@
   <link rel="icon" type="image/svg+xml" sizes="any" href="/static/img/volant-v.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="/static/img/volant-v-180.png">
   <link rel="preload" href="/static/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/site.css?v=project-sections">
-  <script defer src="/static/site.js"></script>
+  <link rel="stylesheet" href="/static/site.css?v=privacy">
+  <script defer src="/static/site.js?v=privacy"></script>
+  {{if .CountPageview}}<script defer src="/static/pageview.js?v=1" data-matomo-page="{{.Path}}"></script>{{end}}
   {{if eq .Neutral "/"}}<script type="application/ld+json">
     {"@context":"https://schema.org","@type":"Person","name":"Quentin Volant","url":"https://volant.dev/","image":"https://volant.dev/static/img/portrait-relief.webp","jobTitle":"{{.T "Senior Software Engineer" "Ingénieur logiciel senior"}}","knowsAbout":["{{.T "Backend engineering" "Développement backend"}}","DevOps","{{.T "Web application development" "Développement d’applications web"}}","{{.T "API integration" "Intégration d’API"}}","{{.T "Automation" "Automatisation"}}"],"sameAs":["https://github.com/qvolant","https://www.linkedin.com/in/quentin-volant/","https://gitlab.com/qvolant","https://x.com/QVolant"]}
   </script>{{end}}
@@ -54,6 +55,7 @@
   {{else if eq .Neutral "/work"}}{{template "work" .}}
   {{else if eq .Neutral "/resume"}}{{template "resume" .}}
   {{else if eq .Neutral "/contact"}}{{template "contact" .}}
+  {{else if eq .Neutral "/privacy"}}{{template "privacy" .}}
   {{else}}<section class="wrap intro">
     <p class="eyebrow">404</p><h1>{{.T "Page not found" "Page introuvable"}}<span>.</span></h1>
     <p>{{.T "I couldn’t find the page you were looking for. You can head back to my homepage or use the links above." "Je n’ai pas trouvé la page que vous cherchiez. Vous pouvez revenir à l’accueil ou utiliser les liens en haut de page."}}</p>
@@ -62,6 +64,7 @@
 </main>
 <footer class="wrap foot">
   <span>© Quentin Volant</span>
+  <a href="{{.Privacy}}" {{if eq .Neutral "/privacy"}}aria-current="page"{{end}}>{{.T "Privacy" "Confidentialité"}}</a>
   <a href="https://github.com/qvolant" target="_blank" rel="noopener noreferrer">GitHub {{template "diagonal"}}</a>
   <a href="#top">{{.T "Back to top" "Haut de page"}} {{template "arrow"}}</a>
 </footer>
