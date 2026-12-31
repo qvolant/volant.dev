@@ -14,6 +14,7 @@
   </div>
   {{else}}
   <form action="{{.Contact}}" method="post">
+    <input type="hidden" name="form_token" value="{{.FormToken}}">
     {{if .Errors}}<div class="errors" role="alert" tabindex="-1" autofocus>
       {{with .Errors.form}}{{.}}{{else}}<strong>{{.T "Please check the following before sending" "Avant d’envoyer votre message, vérifiez ces points"}}</strong>
       <ul>{{range $field,$error:=.Errors}}<li><a href="#{{$field}}">{{$error}}</a></li>{{end}}</ul>{{end}}
@@ -40,7 +41,7 @@
       <option value="consulting" {{if eq .Values.Service "consulting"}}selected{{end}}>{{.T "Consulting" "Conseil"}}</option>
     </select>
     {{with .Errors.service}}<p class="error" id="service-error">{{.}}</p>{{end}}
-    <div hidden><label for="website">{{.T "Leave empty" "Laisser vide"}}</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+    <div hidden><label for="website">{{.T "Your website" "Votre site web"}}</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
     <label for="message">{{.T "Your message" "Votre message"}} <span id="limit">{{.T "4,096 characters max" "4 096 caractères maximum"}}</span></label>
     <textarea id="message" name="message" rows="6" maxlength="4096" required aria-describedby="limit{{if .Errors.message}} message-error{{end}}" {{if .Errors.message}}aria-invalid="true"{{end}}>{{.Values.Message}}</textarea>
     {{with .Errors.message}}<p class="error" id="message-error">{{.}}</p>{{end}}

@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"time"
 )
 
 // Embedding named files keeps private drafts and legacy downloads out of the binary.
@@ -34,12 +35,6 @@ func render(w http.ResponseWriter, status int, p page) {
 	}
 	w.WriteHeader(status)
 	_, _ = w.Write(body.Bytes())
-}
-
-func renderContact(w http.ResponseWriter, r *http.Request, status int, values Message, problems map[string]string) {
-	p := publicPages[r.URL.Path]
-	p.Values, p.Errors = values, problems
-	render(w, status, p)
 }
 
 var publicPages = func() map[string]page {
@@ -82,6 +77,11 @@ func eligiblePageview(r *http.Request, p page) bool {
 }
 
 func newServer(sender Sender) http.Handler {
+	return newServerWithClock(sender, time.Now)
+}
+
+func newServerWithClock(sender Sender, now func() time.Time) http.Handler {
+	contact := newContact(sender, now)
 	measure := os.Getenv("VOLANT_MATOMO") == "production"
 	mux := http.NewServeMux()
 	for path, p := range publicPages {
@@ -96,6 +96,8 @@ func newServer(sender Sender) http.Handler {
 				view.Sent = r.URL.Query().Get("sent") == "1"
 				if view.Sent {
 					w.Header().Set("X-Robots-Tag", "noindex")
+				} else {
+					view.FormToken = contact.issueToken()
 				}
 			}
 			render(w, http.StatusOK, view)
@@ -114,7 +116,6 @@ func newServer(sender Sender) http.Handler {
 			http.Redirect(w, r, p.Path(), http.StatusFound)
 		})
 	}
-	contact := newContact(sender)
 	mux.Handle("POST /en/contact", contact)
 	mux.Handle("POST /fr/contact", contact)
 	mux.HandleFunc("POST /contact", func(w http.ResponseWriter, r *http.Request) {

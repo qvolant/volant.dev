@@ -2,17 +2,13 @@ package main
 
 import (
 	"context"
-	"crypto/sha256"
 	"errors"
 	"mime"
 	"net/http"
 	"net/mail"
 	"net/netip"
 	"net/url"
-	"os"
 	"strings"
-	"sync"
-	"time"
 	"unicode"
 	"unicode/utf8"
 )
@@ -23,32 +19,6 @@ type Message struct {
 
 type Sender interface {
 	Send(context.Context, Message) error
-}
-
-type contactHandler struct {
-	sender Sender
-	proxy  netip.Prefix
-
-	mu       sync.Mutex
-	active   int
-	visitors map[netip.Addr]quota
-	sends    map[[sha256.Size]byte]time.Time // Zero while sending, expiry after success.
-}
-
-type quota struct {
-	count int
-	until time.Time
-}
-
-func newContact(sender Sender) *contactHandler {
-	// With no valid explicit trust boundary, always use the socket peer.
-	proxy, _ := netip.ParsePrefix(os.Getenv("TRUSTED_PROXY_CIDR"))
-	return &contactHandler{
-		sender:   sender,
-		proxy:    proxy,
-		visitors: make(map[netip.Addr]quota),
-		sends:    make(map[[sha256.Size]byte]time.Time),
-	}
 }
 
 func (c *contactHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -62,16 +32,19 @@ func (c *contactHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !sameSiteForm(r) {
+		c.note("origin")
 		http.Error(w, text("Please open the contact page on my site and send your message from there.", "Pour m’écrire, ouvrez la page de contact de mon site et envoyez votre message depuis cette page."), http.StatusForbidden)
 		return
 	}
 	mediaType, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
 	if err != nil || mediaType != "application/x-www-form-urlencoded" {
+		c.note("content_type")
 		http.Error(w, text("Please use the contact form to send your message.", "Merci d’utiliser le formulaire de contact pour m’écrire."), http.StatusUnsupportedMediaType)
 		return
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
 	if err := r.ParseForm(); err != nil {
+		c.note("malformed")
 		var tooLarge *http.MaxBytesError
 		if errors.As(err, &tooLarge) {
 			http.Error(w, text("There’s too much data to send. Please shorten your message and try again.", "Le contenu est trop volumineux. Raccourcissez votre message et réessayez."), http.StatusRequestEntityTooLarge)
@@ -82,40 +55,61 @@ func (c *contactHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	for _, entries := range r.PostForm {
 		if len(entries) != 1 {
+			c.note("duplicate_field")
 			http.Error(w, text("A field was sent twice. Please return to the form and try again.", "Un champ a été envoyé en double. Revenez au formulaire et réessayez."), http.StatusBadRequest)
 			return
 		}
 	}
 	if r.PostForm.Get("website") != "" {
+		c.note("honeypot")
 		http.Redirect(w, r, sent, http.StatusSeeOther)
 		return
 	}
 	msg, problems := validateContact(r.PostForm, text)
-	if len(problems) > 0 {
-		renderContact(w, r, http.StatusUnprocessableEntity, msg, problems)
+	retry := func(status int, detail string) {
+		if detail != "" {
+			problems["form"] = detail
+		}
+		view.Values, view.Errors, view.FormToken = msg, problems, c.issueToken()
+		render(w, status, view)
+	}
+	refresh := text(
+		"I’ve refreshed the form. Please check your message below and send it again.",
+		"Le formulaire a été actualisé. Vérifiez votre message ci-dessous et envoyez-le à nouveau.")
+	token, valid := c.verifyToken(r.PostForm.Get("form_token"))
+	if !valid || !r.PostForm.Has("website") {
+		c.note("incomplete_or_expired")
+		retry(http.StatusUnprocessableEntity, refresh)
 		return
 	}
-	fail := func(status int, detail string) {
-		renderContact(w, r, status, msg, map[string]string{"form": detail})
+	if len(problems) > 0 {
+		c.note("validation")
+		retry(http.StatusUnprocessableEntity, "")
+		return
 	}
 	if c.sender == nil {
-		fail(http.StatusServiceUnavailable, text(
+		c.note("unconfigured")
+		retry(http.StatusServiceUnavailable, text(
 			"Email isn’t set up yet, so your message hasn’t been sent. It’s still in the form below. Please save a copy and try again later.",
 			"L’envoi d’e-mails n’est pas encore configuré. Votre message n’est pas parti, mais il est toujours dans le formulaire ci-dessous. Gardez-en une copie et réessayez plus tard."))
 		return
 	}
 
-	// Retain a fingerprint, never the visitor's message or email address.
-	key := sha256.Sum256([]byte(strings.Join([]string{msg.Name, msg.Email, msg.Service, msg.Message}, "\x00")))
-	switch c.reserve(c.clientIP(r), key, time.Now()) {
+	attempt := newAttempt(token, msg)
+	status, reason := c.reserve(c.clientIP(r), &attempt)
+	c.note(reason)
+	switch status {
+	case http.StatusUnprocessableEntity:
+		retry(status, refresh)
+		return
 	case http.StatusConflict:
-		fail(http.StatusConflict, text(
-			"Your message is already on its way. Please wait for confirmation before trying again.",
-			"Votre message est en cours d’envoi. Attendez la confirmation avant de réessayer."))
+		retry(status, text(
+			"A previous submission is still being sent. Please wait for confirmation before trying again.",
+			"Un envoi précédent est toujours en cours. Attendez la confirmation avant de réessayer."))
 		return
 	case http.StatusTooManyRequests:
 		w.Header().Set("Retry-After", "600")
-		fail(http.StatusTooManyRequests, text(
+		retry(status, text(
 			"The form has reached its sending limit. Please keep a copy of your message and try again in ten minutes.",
 			"Le formulaire a atteint sa limite d’envoi. Gardez une copie de votre message et réessayez dans dix minutes."))
 		return
@@ -125,16 +119,10 @@ func (c *contactHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 
 	err = c.sender.Send(r.Context(), msg)
-	c.mu.Lock()
-	c.active--
+	c.finish(attempt, err == nil)
 	if err != nil {
-		delete(c.sends, key)
-	} else {
-		c.sends[key] = time.Now().Add(10 * time.Minute)
-	}
-	c.mu.Unlock()
-	if err != nil {
-		fail(http.StatusServiceUnavailable, text(
+		c.note("delivery_failed")
+		retry(http.StatusServiceUnavailable, text(
 			"Something went wrong while sending your message. Your text is still below. Please save a copy and try again later.",
 			"L’envoi a échoué. Votre texte est toujours dans le formulaire ci-dessous. Gardez-en une copie et réessayez plus tard."))
 		return
@@ -208,38 +196,4 @@ func (c *contactHandler) clientIP(r *http.Request) netip.Addr {
 		}
 	}
 	return ip
-}
-
-// Bound both maps even under bursts from many addresses. No lock is held during SMTP.
-func (c *contactHandler) reserve(ip netip.Addr, key [sha256.Size]byte, now time.Time) int {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	for addr, q := range c.visitors {
-		if !now.Before(q.until) {
-			delete(c.visitors, addr)
-		}
-	}
-	for id, until := range c.sends {
-		if !until.IsZero() && !now.Before(until) {
-			delete(c.sends, id)
-		}
-	}
-	if until, ok := c.sends[key]; ok {
-		if until.IsZero() {
-			return http.StatusConflict
-		}
-		return http.StatusSeeOther
-	}
-	q, seen := c.visitors[ip]
-	if q.count >= 5 || c.active >= 8 || (!seen && len(c.visitors) >= 1024) || len(c.sends) >= 1024 {
-		return http.StatusTooManyRequests
-	}
-	if !seen {
-		q.until = now.Add(10 * time.Minute)
-	}
-	q.count++
-	c.active++
-	c.visitors[ip] = q
-	c.sends[key] = time.Time{}
-	return http.StatusOK
 }

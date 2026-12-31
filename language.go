@@ -85,6 +85,7 @@ type page struct {
 	Lang          string
 	Values        Message
 	Errors        map[string]string
+	FormToken     string
 	Sent          bool
 	CountPageview bool
 	PrivacySignal bool
